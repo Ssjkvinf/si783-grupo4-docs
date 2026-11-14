@@ -42,6 +42,45 @@ export function setupSidebarLinks() {
     });
 }
 
+// Explicación en lenguaje llano de cada pantalla, para quien no sabe nada de bases de datos. Se puede cerrar («Entendido») y se recuerda en este navegador.
+const EXPLICACIONES = {
+    inicio: 'Aquí compruebas que una consulta a tu base de datos devuelve lo que esperas. Ejemplo: «¿mi tabla de productos tiene 5 filas?». Escribes la consulta, indicas cuánto esperas y la aplicación te dice si coincide (<b>PASS</b>) o no (<b>FAIL</b>). Si es tu primera vez, pulsa «Demostración guiada».',
+    analisis: 'Eliges una tabla y la aplicación la revisa sola y te propone qué comprobar (por ejemplo: «ningún nombre vacío» o «los códigos no se repiten»). No tienes que escribir SQL: guardas las reglas con un clic y se ejecutan.',
+    historial: 'Aquí queda anotado todo lo que se ejecutó: qué se probó, qué se esperaba, qué salió, cuándo y quién lo hizo. Sirve como prueba de que se hizo y para comparar con la vez anterior.',
+    dashboard: 'Un resumen de cuánto se usa la herramienta: cuántas comprobaciones se hicieron, cuántas salieron bien o mal y quién las ejecutó. Cambia el periodo para ver más o menos días.',
+    proyectos: 'Un proyecto es una carpeta para ordenar tu trabajo: sus comprobaciones, conexiones y resultados quedan juntos. Solo el administrador los crea; los demás los usan.',
+    conexiones: 'Una conexión le dice a la aplicación a qué base de datos Oracle conectarse (dirección, servicio y usuario). La contraseña no se guarda: se pide cada vez. Usa «Probar» para confirmar que conecta.',
+    casos: 'Un caso es una comprobación guardada para repetirla cuando quieras: una consulta más lo que esperas que salga. También puedes cargar muchos de golpe desde un Excel (con «Plantilla» ves el formato).',
+    suites: 'Una suite es un grupo de casos que se ejecutan juntos con un clic. Al terminar ves cuántos pasaron, cuántos fallaron y qué cambió respecto a la vez anterior.',
+    usuarios: 'Desde aquí el administrador crea cuentas y elige qué puede hacer cada persona: Administrador (todo) o Tester (ejecutar comprobaciones y consultar resultados).',
+};
+
+function explicacionCerrada(section) {
+    try { return localStorage.getItem('explicacion-cerrada-' + section) === '1'; } catch (e) { return false; }
+}
+
+function mostrarExplicacion(section) {
+    let caja = document.getElementById('explicacion-seccion');
+    if (!caja) {
+        const topbar = document.querySelector('.topbar');
+        if (!topbar) return;
+        caja = document.createElement('div');
+        caja.id = 'explicacion-seccion';
+        caja.className = 'alert alert-primary d-flex align-items-start gap-3 mx-0 my-3';
+        caja.setAttribute('role', 'note');
+        topbar.insertAdjacentElement('afterend', caja);
+    }
+    const texto = EXPLICACIONES[section];
+    if (!texto || explicacionCerrada(section)) { caja.classList.add('hidden'); return; }
+    caja.innerHTML = `<i class="bi bi-lightbulb fs-4"></i><div class="flex-grow-1"><b>¿Qué es esto?</b> ${texto}</div>
+        <button type="button" class="btn btn-sm btn-outline-primary flex-shrink-0" id="explicacion-cerrar">Entendido</button>`;
+    caja.classList.remove('hidden');
+    document.getElementById('explicacion-cerrar').addEventListener('click', () => {
+        try { localStorage.setItem('explicacion-cerrada-' + section, '1'); } catch (e) { /* sin almacenamiento: se vuelve a mostrar */ }
+        caja.classList.add('hidden');
+    });
+}
+
 export function mostrarSeccion(section) {
     document.querySelectorAll(".section-container").forEach(el => el.classList.add("hidden"));
     document.querySelectorAll(".nav-link-custom").forEach(el => el.classList.remove("active"));
@@ -60,6 +99,7 @@ export function mostrarSeccion(section) {
         'usuarios': 'Apruebe solicitudes, asigne roles y proteja las cuentas',
         'analisis': 'Reglas de calidad propuestas a partir de sus datos'
     };
+    mostrarExplicacion(section);
     document.getElementById("titulo-seccion").innerText = titleMap[section] || 'Inicio';
     document.getElementById("subtitulo-seccion").innerText = subtitleMap[section] || '';
 
