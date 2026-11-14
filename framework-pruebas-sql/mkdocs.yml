@@ -88,6 +88,7 @@ nav:
       - app.api.usage: referencia/api_usage.md
       - app.api.users: referencia/api_users.md
       - app.cli: referencia/cli.md
+      - app.core.cache: referencia/core_cache.md
       - app.core.database: referencia/core_database.md
       - app.core.logs: referencia/core_logs.md
       - app.engine.executor: referencia/engine_executor.md

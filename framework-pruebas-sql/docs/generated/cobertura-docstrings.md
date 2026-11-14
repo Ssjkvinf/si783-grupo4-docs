@@ -20,6 +20,7 @@ Cuenta lo que existe en cada módulo y cuánto tiene docstring. **Documentada** 
 | `app.api.usage` | sí | 0/0 | 1/1 | 0/0 | 0/0 | 0 | 0 |
 | `app.api.users` | sí | 0/7 | 10/10 | 0/0 | 0/24 | 0 | 24 |
 | `app.cli` | sí | 1/1 | 0/8 | 0/0 | 0/0 | 0 | 0 |
+| `app.core.cache` | sí | 0/1 | 0/0 | 1/4 | 0/5 | 0 | 5 |
 | `app.core.database` | **no** | 0/0 | 0/2 | 0/0 | 0/0 | 0 | 0 |
 | `app.core.logs` | sí | 0/0 | 2/3 | 0/0 | 0/0 | 0 | 0 |
 | `app.engine.executor` | sí | 1/1 | 0/0 | 3/3 | 0/6 | 0 | 6 |
@@ -47,7 +48,7 @@ Cuenta lo que existe en cada módulo y cuánto tiene docstring. **Documentada** 
 | `app.services.rule_templates` | sí | 1/1 | 2/2 | 0/0 | 0/0 | 0 | 0 |
 | `app.services.usage_service` | sí | 0/0 | 1/2 | 0/0 | 0/0 | 0 | 0 |
 | `app.services.validacion_auto` | sí | 0/0 | 2/2 | 0/0 | 0/0 | 0 | 0 |
-| **Total** | 37/40 | 14/56 | 88/123 | 7/35 | 0/290 | 68 | 222 |
+| **Total** | 38/41 | 14/57 | 88/123 | 8/39 | 0/295 | 68 | 227 |
 
 ## Vacíos (sin docstring)
 
@@ -59,7 +60,7 @@ Cuenta lo que existe en cada módulo y cuánto tiene docstring. **Documentada** 
 | `app.main` | `app.main` | 1 |
 | `app.models.schemas` | `app.models.schemas` | 1 |
 
-### Clases sin documentar (42)
+### Clases sin documentar (43)
 
 | Módulo | Nombre | Línea |
 | --- | --- | --- |
@@ -76,6 +77,7 @@ Cuenta lo que existe en cada módulo y cuánto tiene docstring. **Documentada** 
 | `app.api.users` | `UsuarioActualizar` | 56 |
 | `app.api.users` | `RestablecerRequest` | 62 |
 | `app.api.users` | `UsuarioResponse` | 66 |
+| `app.core.cache` | `TTLCache` | 20 |
 | `app.models.connection` | `ConnectionProfile` | 12 |
 | `app.models.history` | `ExecutionHistory` | 12 |
 | `app.models.project` | `Project` | 12 |
@@ -146,10 +148,13 @@ Cuenta lo que existe en cada módulo y cuánto tiene docstring. **Documentada** 
 | `app.services.reporte_corrida` | `generar_html` | 48 |
 | `app.services.usage_service` | `build_summary` | 82 |
 
-### Métodos sin documentar (28)
+### Métodos sin documentar (31)
 
 | Módulo | Nombre | Línea |
 | --- | --- | --- |
+| `app.core.cache` | `TTLCache.enabled` | 32 |
+| `app.core.cache` | `TTLCache.get` | 35 |
+| `app.core.cache` | `TTLCache.clear` | 59 |
 | `app.engine.validator` | `RowCountValidation.evaluate` | 32 |
 | `app.engine.validator` | `ExistenceValidation.evaluate` | 63 |
 | `app.engine.validator` | `ScalarValueValidation.evaluate` | 141 |
@@ -179,7 +184,7 @@ Cuenta lo que existe en cada módulo y cuánto tiene docstring. **Documentada** 
 | `app.security.auth` | `LimiteDeIntentos.fallo` | 162 |
 | `app.security.auth` | `LimiteDeIntentos.reiniciar` | 166 |
 
-### Propiedades sin documentar (222)
+### Propiedades sin documentar (227)
 
 | Módulo | Clase | Propiedades |
 | --- | --- | --- |
@@ -196,6 +201,7 @@ Cuenta lo que existe en cada módulo y cuánto tiene docstring. **Documentada** 
 | `app.api.users` | `UsuarioActualizar` | `active`, `full_name`, `role` |
 | `app.api.users` | `UsuarioCrear` | `full_name`, `password`, `role`, `username` |
 | `app.api.users` | `UsuarioResponse` | `active`, `bloqueado`, `created_at`, `full_name`, `id`, `last_login_at`, `model_config`, `role`, `username` |
+| `app.core.cache` | `TTLCache` | `generation`, `hits`, `max_entries`, `misses`, `ttl` |
 | `app.engine.executor` | `TargetDatabaseExecutor` | `dsn`, `environment_type`, `max_rows`, `password`, `timeout_ms`, `user` |
 | `app.models.connection` | `ConnectionProfile` | `execution_histories`, `project` |
 | `app.models.history` | `ExecutionHistory` | `connection_profile`, `project`, `test_case`, `test_suite` |
