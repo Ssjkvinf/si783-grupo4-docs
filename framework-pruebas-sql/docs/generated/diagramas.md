@@ -209,6 +209,17 @@ classDiagram
 classDiagram
     class UsageError {
     }
+    class TTLCache {
+        +ttl
+        +max_entries
+        +generation
+        +hits
+        +misses
+        +enabled() bool
+        +get(key) Optional~Any~
+        +set(key, value, generation)
+        +clear()
+    }
     class TargetDatabaseExecutor {
         +dsn
         +user

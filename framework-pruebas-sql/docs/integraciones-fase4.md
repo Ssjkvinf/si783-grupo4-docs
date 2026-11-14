@@ -96,3 +96,14 @@ Límite: la extensión es un lanzador de la CLI (no tiene panel propio ni lista 
 ## 7. Logs
 
 Una línea por evento en la salida estándar (`docker logs framework_api_prod`): peticiones a `/api/*` (método, ruta, código, ms), ingresos correctos, fallidos y bloqueos, y cada ejecución de una prueba (resultado, duración, origen, usuario). **Nunca** se registran contraseñas, SQL ni resultados. Nivel con `LOG_LEVEL` (INFO por defecto). Código: `app/core/logs.py`.
+
+## 8. Caché
+
+El resumen de «Uso del producto» (`GET /api/usage/summary`) es la lectura más pesada: recorre historial, casos, suites y eventos. Se guarda en una **caché en memoria con caducidad** (`app/core/cache.py`).
+
+- **Caduca** a los 30 segundos (`CACHE_TTL_SECONDS`; con 0 se desactiva). Máximo 64 entradas (`CACHE_MAX_ENTRIES`).
+- **Nunca muestra un dato más viejo que el último cambio:** cualquier `commit` de la base interna (crear un caso, ejecutar una prueba, registrar un evento) vacía la caché, y un cálculo que empezó antes de ese cambio no se guarda.
+- **Se ve en la respuesta:** la cabecera `X-Cache` vale `HIT` (servida de la caché), `MISS` (recalculada) o `BYPASS` (caché desactivada).
+- **Límites:** es por proceso (cada contenedor tiene la suya) y no se comparte entre varias réplicas. La interfaz web (`/ui`) usa además validación con ETag (`Cache-Control: no-cache`), por eso tras un despliegue nadie se queda con JavaScript viejo.
+
+Pruebas: `tests/test_cache.py` (caducidad, cálculo desfasado, tamaño acotado, HIT y MISS por la API, recálculo tras un cambio).

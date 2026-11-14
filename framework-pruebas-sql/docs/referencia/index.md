@@ -20,6 +20,7 @@ Clases, métodos y propiedades generados con *mkdocstrings* a partir de los docs
 | [`app.api.usage`](api_usage.md) | Dashboard de utilización: métricas de uso calculadas a partir de datos persistidos. |
 | [`app.api.users`](api_users.md) | Ingreso, solicitud de cuenta y administración de usuarios. |
 | [`app.cli`](cli.md) | CLI del Framework de pruebas SQL: ejecutar casos y suites desde la terminal o desde un flujo de CI y obtener un |
+| [`app.core.cache`](core_cache.md) | Caché en memoria con caducidad (TTL) para las consultas de lectura más pesadas (hoy: el resumen de «Uso del producto»). |
 | [`app.core.database`](core_database.md) |  |
 | [`app.core.logs`](core_logs.md) | Registro (logs) de la aplicación: una línea por evento, a la salida estándar (Docker la recoge con `docker logs`). |
 | [`app.engine.executor`](engine_executor.md) | Módulo de ejecución SQL para el Framework de Pruebas. |
