@@ -56,11 +56,30 @@ SQLite conserva los datos propios del framework. Oracle es la base sobre la que 
 
 ## Aplicación desplegada
 
-- **URL pública:** <https://frameworksql.sytes.net/ui/>
+- **URL pública:** <https://frameworksql-upt.westus3.cloudapp.azure.com/ui/> (estado de la aplicación: <https://frameworksql-upt.westus3.cloudapp.azure.com/health>)
 - **Infraestructura utilizada:** VM de Microsoft Azure, Ubuntu Server, contenedores Docker para FastAPI y Oracle, y Caddy para HTTPS.
 - **Servicios definidos en el `compose.yml` versionado:** `caddy`, `api` (contenedor `framework_api_prod`) y `oracle_db` (contenedor `framework_oracle_prod`). Según el equipo, en el servidor Caddy se administra por separado (no verificado).
 
 La disponibilidad de la URL depende del estado de la VM, el DNS y los servicios. La validación integral desde otra computadora o red y sus capturas deben quedar registradas como evidencia del equipo; este README no sustituye esa prueba.
+
+## Enlaces de evidencia
+
+Todo lo que sigue se genera o se ejecuta con GitHub Actions; cada enlace lleva a la ejecución real.
+
+| Qué | Enlace |
+| --- | --- |
+| Aplicación en la nube (Azure) | <https://frameworksql-upt.westus3.cloudapp.azure.com/ui/> |
+| Documentación técnica en GitHub Pages (clases, métodos y propiedades, diccionario de datos y diagramas) | <https://ssjkvinf.github.io/si783-grupo4-docs/> |
+| Workflow que genera y publica esa documentación | <https://github.com/Ssjkvinf/si783-grupo4-docs/actions/workflows/pages.yml> |
+| Release de la aplicación (imagen en GHCR) y despliegue | [Releases](https://github.com/UPT-FAING-EPIS/si783-2026-ii-si783-2026-ii-proyecto-group-4/releases) · [workflow `release.yml`](https://github.com/UPT-FAING-EPIS/si783-2026-ii-si783-2026-ii-proyecto-group-4/actions/workflows/release.yml) |
+| Infraestructura con Terraform (plan, pruebas y costos) | [workflow `infra.yml`](https://github.com/UPT-FAING-EPIS/si783-2026-ii-si783-2026-ii-proyecto-group-4/actions/workflows/infra.yml) |
+| Objetos de base de datos (Alembic y Liquibase) | [workflow `db-objects.yml`](https://github.com/UPT-FAING-EPIS/si783-2026-ii-si783-2026-ii-proyecto-group-4/actions/workflows/db-objects.yml) |
+| Copias de seguridad y restauración | [workflow `backup.yml`](https://github.com/UPT-FAING-EPIS/si783-2026-ii-si783-2026-ii-proyecto-group-4/actions/workflows/backup.yml) |
+| Documentación generada (README, diccionario, diagramas) | [workflow `docs-generate.yml`](https://github.com/UPT-FAING-EPIS/si783-2026-ii-si783-2026-ii-proyecto-group-4/actions/workflows/docs-generate.yml) |
+| Integración con Visual Studio Code | [`vscode-extension/`](vscode-extension/) (extensión `.vsix`), [`.vscode/tasks.json`](.vscode/tasks.json) y el [skill](.claude/skills/comprobaciones-sql/SKILL.md) |
+| Integración con GitHub Actions, Excel y CLI | [`framework-pruebas-sql/docs/integraciones-fase4.md`](framework-pruebas-sql/docs/integraciones-fase4.md) |
+
+**Nota sobre GitHub Pages:** el repositorio de la organización no permite activar Pages a las cuentas del equipo (se requiere un permiso de administrador y el workflow termina con el error 404 «Pages no habilitado»). Para demostrar que el flujo funciona, la documentación se publica desde una **copia espejo** del repositorio en la cuenta personal de uno de los integrantes. El contenido y el workflow (`pages.yml`) son los mismos.
 
 ### Configuración y operación en el servidor
 
