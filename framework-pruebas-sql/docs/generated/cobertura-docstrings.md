@@ -19,7 +19,7 @@ Cuenta lo que existe en cada módulo y cuánto tiene docstring. **Documentada** 
 | `app.api.test_cases` | sí | 0/0 | 5/5 | 0/0 | 0/0 | 0 | 0 |
 | `app.api.usage` | sí | 0/0 | 1/1 | 0/0 | 0/0 | 0 | 0 |
 | `app.api.users` | sí | 0/7 | 10/10 | 0/0 | 0/24 | 0 | 24 |
-| `app.cli` | sí | 1/1 | 0/8 | 0/0 | 0/0 | 0 | 0 |
+| `app.cli` | sí | 1/1 | 1/9 | 0/0 | 0/0 | 0 | 0 |
 | `app.core.cache` | sí | 0/1 | 0/0 | 1/4 | 0/5 | 0 | 5 |
 | `app.core.database` | **no** | 0/0 | 0/2 | 0/0 | 0/0 | 0 | 0 |
 | `app.core.logs` | sí | 0/0 | 2/3 | 0/0 | 0/0 | 0 | 0 |
@@ -48,7 +48,7 @@ Cuenta lo que existe en cada módulo y cuánto tiene docstring. **Documentada** 
 | `app.services.rule_templates` | sí | 1/1 | 2/2 | 0/0 | 0/0 | 0 | 0 |
 | `app.services.usage_service` | sí | 0/0 | 1/2 | 0/0 | 0/0 | 0 | 0 |
 | `app.services.validacion_auto` | sí | 0/0 | 2/2 | 0/0 | 0/0 | 0 | 0 |
-| **Total** | 38/41 | 14/57 | 88/123 | 8/39 | 0/295 | 68 | 227 |
+| **Total** | 38/41 | 14/57 | 89/124 | 8/39 | 0/295 | 68 | 227 |
 
 ## Vacíos (sin docstring)
 
@@ -114,14 +114,14 @@ Cuenta lo que existe en cada módulo y cuánto tiene docstring. **Documentada** 
 | --- | --- | --- |
 | `app.api.excel` | `export_cases` | 35 |
 | `app.api.excel` | `export_results` | 43 |
-| `app.cli` | `junit_xml` | 116 |
-| `app.cli` | `markdown_report` | 134 |
-| `app.cli` | `cmd_init_db` | 163 |
-| `app.cli` | `cmd_import_excel` | 173 |
-| `app.cli` | `cmd_export_excel` | 228 |
-| `app.cli` | `cmd_run` | 257 |
-| `app.cli` | `build_parser` | 325 |
-| `app.cli` | `main` | 373 |
+| `app.cli` | `junit_xml` | 117 |
+| `app.cli` | `markdown_report` | 135 |
+| `app.cli` | `cmd_init_db` | 164 |
+| `app.cli` | `cmd_import_excel` | 174 |
+| `app.cli` | `cmd_export_excel` | 229 |
+| `app.cli` | `cmd_run` | 298 |
+| `app.cli` | `build_parser` | 366 |
+| `app.cli` | `main` | 419 |
 | `app.core.database` | `set_sqlite_pragma` | 16 |
 | `app.core.database` | `get_db` | 29 |
 | `app.core.logs` | `configurar_logs` | 15 |

@@ -42,7 +42,7 @@ def test_la_extension_declara_sus_comandos_y_no_lleva_secretos():
     codigo = (EXT / "extension.js").read_text(encoding="utf-8")
     for comando in declarados:
         assert f"registerCommand('{comando}'" in codigo
-    assert declarados == {"frameworkSql.runSuite", "frameworkSql.importExcel", "frameworkSql.exportResults"}
+    assert declarados == {"frameworkSql.runSuite", "frameworkSql.importExcel", "frameworkSql.exportResults", "frameworkSql.viewHistory"}
     assert "FW_ORACLE_PASSWORD: clave" in codigo and "'--password'" not in codigo and "shell: false" in codigo
     assert "password: oculto" in codigo
     assert not re.search(r"(ghp_|BEGIN [A-Z ]*PRIVATE KEY)", codigo)
@@ -54,3 +54,10 @@ def test_la_extension_tiene_sintaxis_valida():
         pytest.skip("requiere Node.js")
     r = subprocess.run([node, "--check", str(EXT / "extension.js")], capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
+
+
+def test_el_panel_de_historial_no_ejecuta_scripts_y_escapa_los_datos():
+    codigo = (EXT / "extension.js").read_text(encoding="utf-8")
+    assert "enableScripts: false" in codigo and "Content-Security-Policy" in codigo
+    assert "function esc(" in codigo and codigo.count("${esc(") >= 8      # nada de la base se inserta sin escapar
+    assert "'history', '--limit', '50', '--json'" in codigo

@@ -88,7 +88,7 @@ Estado: creado y probado **en local** (pruebas estáticas y la CLI real con SQLi
 |---|---|---|
 | Tareas | `.vscode/tasks.json` | *Terminal → Ejecutar tarea*: ejecutar suite, validar/importar Excel y exportar resultados. La contraseña se pide oculta y viaja por `FW_ORACLE_PASSWORD`. |
 | Skill para agentes | `.claude/skills/comprobaciones-sql/SKILL.md` | Enseña a un agente (p. ej. Claude Code) a usar la CLI, leer los códigos de salida y respetar las reglas de seguridad (sin contraseña en comandos, solo TEST). |
-| Extensión | `vscode-extension/` (`framework-sql-qa-1.0.0.vsix`) | Comandos «SQL QA: Ejecutar suite / Importar casos desde Excel / Exportar resultados a Excel». Lanza la CLI, muestra el código de salida y abre el reporte Markdown. |
+| Extensión | `vscode-extension/` (`framework-sql-qa-1.1.0.vsix`) | Comandos «SQL QA: Ejecutar suite / Importar casos desde Excel / Exportar resultados a Excel / Ver historial de ejecuciones». Lanza la CLI, muestra el código de salida, abre el reporte Markdown y, con «Ver historial», un panel dentro de VS Code con las últimas ejecuciones. |
 
 Instalar la extensión: Extensiones → «⋯» → «Instalar desde VSIX…». Reconstruirla: `cd vscode-extension && npx @vscode/vsce package --no-dependencies`.
 Límite: la extensión es un lanzador de la CLI (no tiene panel propio ni lista de casos); requiere Python con las dependencias del proyecto.
@@ -107,3 +107,7 @@ El resumen de «Uso del producto» (`GET /api/usage/summary`) es la lectura más
 - **Límites:** es por proceso (cada contenedor tiene la suya) y no se comparte entre varias réplicas. La interfaz web (`/ui`) usa además validación con ETag (`Cache-Control: no-cache`), por eso tras un despliegue nadie se queda con JavaScript viejo.
 
 Pruebas: `tests/test_cache.py` (caducidad, cálculo desfasado, tamaño acotado, HIT y MISS por la API, recálculo tras un cambio).
+
+### Dónde queda el historial de VS Code
+
+La extensión y la CLI usan la **base interna local** de la computadora donde corren (`framework_interno.db` o `FRAMEWORK_DB_URL`). La aplicación web usa **otra base interna, la del servidor**. Los dos historiales **no se sincronizan**: lo que se ejecuta desde VS Code no aparece en la web, y al revés. Lo que sí comparten es el motor, la política SQL y el formato de los casos y de Excel. El comando de la CLI `python -m app.cli history --project Demo --limit 20 [--json]` lista el historial local y es el que usa el panel de la extensión.
