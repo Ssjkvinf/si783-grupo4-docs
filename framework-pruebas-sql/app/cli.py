@@ -9,6 +9,7 @@ Uso (desde la carpeta framework-pruebas-sql):
         --host 127.0.0.1 --port 1521 --service FREEPDB1 --user FRAMEWORK_TEST --env TEST \
         --junit reportes/sql.xml --markdown reportes/sql.md --json reportes/sql.json
   python -m app.cli export-excel results --project "Demo" --out resultados.xlsx
+  python -m app.cli history --project "Demo" --limit 20 --json
 
 La contraseña de Oracle NUNCA se pasa por argumento: se lee de una variable de entorno (por defecto FW_ORACLE_PASSWORD,
 configurable con --password-env). La base interna (SQLite) se elige con --db o con FRAMEWORK_DB_URL.
@@ -254,6 +255,46 @@ def cmd_export_excel(args, session_factory) -> int:
     return EXIT_OK
 
 
+def cmd_history(args, session_factory) -> int:
+    """Muestra las últimas ejecuciones guardadas en la base interna LOCAL (la de esta computadora, no la de la web)."""
+    from app.models.history import ExecutionHistory
+    from app.models.suite import TestSuite
+    from app.models.test_case import TestCase
+    if not 1 <= args.limit <= 200:
+        raise UsageError("--limit debe estar entre 1 y 200.")
+    db = session_factory()
+    try:
+        q = db.query(ExecutionHistory)
+        if args.project:
+            q = q.filter(ExecutionHistory.project_id == _find_project(db, args.project).id)
+        filas = q.order_by(ExecutionHistory.id.desc()).limit(args.limit).all()
+        casos = {c.id: c.name for c in db.query(TestCase).filter(TestCase.id.in_({f.test_case_id for f in filas if f.test_case_id})).all()}
+        suites = {s.id: s.name for s in db.query(TestSuite).filter(TestSuite.id.in_({f.suite_id for f in filas if f.suite_id})).all()}
+        total = q.count()
+        filas_json = [{
+            "id": f.id,
+            "fecha": f.executed_at.strftime("%Y-%m-%d %H:%M:%S") if f.executed_at else "",
+            "caso": casos.get(f.test_case_id, "Prueba rápida"),
+            "suite": suites.get(f.suite_id, ""),
+            "estado": f.status,
+            "duracion_ms": round(f.duration_ms or 0, 1),
+            "origen": f.trigger_source or "",
+            "usuario": f.executed_by or "",
+            "esperado": (f.expected_result or "")[:120],
+            "obtenido": (f.actual_result or "")[:120],
+            "error": (f.error_message or "")[:300],
+        } for f in filas]
+    finally:
+        db.close()
+    if args.json:
+        _out(json.dumps({"total": total, "mostradas": len(filas_json), "ejecuciones": filas_json}, ensure_ascii=False))
+        return EXIT_OK
+    _out(f"{len(filas_json)} de {total} ejecuciones (más recientes primero):")
+    for f in filas_json:
+        _out(f"#{f['id']:<4} {f['fecha']}  {f['estado']:<5}  {f['caso']}  [{f['suite'] or 'sin suite'}]  {f['duracion_ms']} ms  origen={f['origen'] or '-'}")
+    return EXIT_OK
+
+
 def cmd_run(args, session_factory) -> int:
     import oracledb
     from app.engine.executor import TargetDatabaseExecutor
@@ -347,6 +388,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--days", type=int)
     p.add_argument("--force", action="store_true")
 
+    p = sub.add_parser("history", help="muestra las últimas ejecuciones de la base interna local")
+    p.add_argument("--project", help="limitar a un proyecto; sin valor = todos")
+    p.add_argument("--limit", type=int, default=20, help="cuántas mostrar (1 a 200)")
+    p.add_argument("--json", action="store_true", help="salida en JSON")
+
     p = sub.add_parser("run", help="ejecuta casos o una suite y devuelve un código de salida")
     p.add_argument("--project", required=True)
     g = p.add_mutually_exclusive_group()
@@ -367,7 +413,7 @@ def build_parser() -> argparse.ArgumentParser:
     return ap
 
 
-COMMANDS: Dict[str, Callable] = {"init-db": cmd_init_db, "import-excel": cmd_import_excel, "export-excel": cmd_export_excel, "run": cmd_run}
+COMMANDS: Dict[str, Callable] = {"init-db": cmd_init_db, "import-excel": cmd_import_excel, "export-excel": cmd_export_excel, "history": cmd_history, "run": cmd_run}
 
 
 def main(argv: Optional[List[str]] = None, session_factory=None) -> int:

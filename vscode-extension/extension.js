@@ -33,7 +33,7 @@ async function pedir(ctx, clave, mensaje, valorPorDefecto, oculto = false) {
   return valor;
 }
 
-function ejecutarCli(args, env) {
+function ejecutarCli(args, env, opciones = {}) {
   const app = carpetaApp();
   if (!app) {
     vscode.window.showErrorMessage('No encuentro la carpeta framework-pruebas-sql. Abra el repositorio o configure frameworkSql.appPath.');
@@ -41,14 +41,15 @@ function ejecutarCli(args, env) {
   }
   const python = vscode.workspace.getConfiguration('frameworkSql').get('python') || 'python';
   salida.clear();
-  salida.show(true);
+  if (!opciones.silencioso) salida.show(true);
   salida.appendLine(`$ ${python} -m app.cli ${args.join(' ')}`);
   return new Promise((resolver) => {
-    const hijo = cp.spawn(python, ['-m', 'app.cli', ...args], { cwd: app, env: { ...process.env, ...env }, shell: false });
-    hijo.stdout.on('data', (d) => salida.append(d.toString()));
+    const hijo = cp.spawn(python, ['-m', 'app.cli', ...args], { cwd: app, env: { ...process.env, ...env, PYTHONIOENCODING: 'utf-8' }, shell: false });
+    let capturado = '';
+    hijo.stdout.on('data', (d) => { const s = d.toString(); capturado += s; if (!opciones.silencioso) salida.append(s); });
     hijo.stderr.on('data', (d) => salida.append(d.toString()));
-    hijo.on('error', (e) => { salida.appendLine(`No se pudo iniciar Python: ${e.message}`); resolver({ codigo: 3, app }); });
-    hijo.on('close', (codigo) => resolver({ codigo, app }));
+    hijo.on('error', (e) => { salida.appendLine(`No se pudo iniciar Python: ${e.message}`); resolver({ codigo: 3, app, stdout: capturado }); });
+    hijo.on('close', (codigo) => resolver({ codigo, app, stdout: capturado }));
   });
 }
 
@@ -109,11 +110,58 @@ async function exportarResultados(ctx) {
   if (r && r.codigo === 0) vscode.window.showInformationMessage('Resultados exportados.', 'Abrir').then((x) => { if (x) vscode.env.openExternal(destino); });
 }
 
+function esc(v) {
+  return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function htmlHistorial(datos, proyecto) {
+  const color = { PASS: '#16a34a', FAIL: '#d97706', ERROR: '#dc2626' };
+  const filas = datos.ejecuciones.map((e) => `<tr>
+      <td>${esc(e.id)}</td><td>${esc(e.fecha)}</td><td>${esc(e.caso)}</td><td>${esc(e.suite)}</td>
+      <td><span class="b" style="background:${color[e.estado] || '#64748b'}">${esc(e.estado)}</span></td>
+      <td>${esc(e.duracion_ms)} ms</td><td>${esc(e.origen)}</td><td>${esc(e.usuario)}</td>
+      <td title="${esc(e.error)}">${esc(e.esperado)}${e.error ? ' · ' + esc(e.error.split('\n')[0].slice(0, 70)) : ''}</td></tr>`).join('');
+  const n = (s) => datos.ejecuciones.filter((e) => e.estado === s).length;
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline';">
+<style>
+ body{font-family:var(--vscode-font-family);color:var(--vscode-foreground);padding:16px}
+ h2{margin:0 0 4px} .n{opacity:.8;margin:0 0 12px}
+ .res span{margin-right:14px;font-weight:600}
+ table{border-collapse:collapse;width:100%;font-size:12px;margin-top:10px}
+ th,td{border-bottom:1px solid var(--vscode-panel-border);padding:6px 8px;text-align:left;vertical-align:top}
+ th{position:sticky;top:0;background:var(--vscode-editor-background)}
+ .b{color:#fff;border-radius:10px;padding:1px 9px;font-weight:600}
+</style></head><body>
+<h2>Historial de ejecuciones · ${esc(proyecto || 'todos los proyectos')}</h2>
+<p class="n">Historial <b>local</b> de esta computadora (base interna de la CLI). La aplicación web tiene su propio historial en el servidor: no se mezclan.</p>
+<p class="res"><span>Mostradas: ${datos.mostradas} de ${datos.total}</span>
+ <span style="color:#16a34a">PASS ${n('PASS')}</span><span style="color:#d97706">FAIL ${n('FAIL')}</span><span style="color:#dc2626">ERROR ${n('ERROR')}</span></p>
+<table><thead><tr><th>#</th><th>Fecha (UTC)</th><th>Caso</th><th>Suite</th><th>Estado</th><th>Duración</th><th>Origen</th><th>Usuario</th><th>Esperado / error</th></tr></thead>
+<tbody>${filas || '<tr><td colspan="9">Todavía no hay ejecuciones en esta computadora.</td></tr>'}</tbody></table>
+</body></html>`;
+}
+
+async function verHistorial(ctx) {
+  const proyecto = await vscode.window.showInputBox({ prompt: 'Proyecto (déjelo vacío para ver todos)', value: ctx.workspaceState.get('proyecto', 'Demo'), ignoreFocusOut: true });
+  if (proyecto === undefined) return;
+  if (!(await prepararBase())) return;
+  const args = ['history', '--limit', '50', '--json'];
+  if (proyecto.trim()) args.push('--project', proyecto.trim());
+  const r = await ejecutarCli(args, {}, { silencioso: true });
+  if (!r || r.codigo !== 0) { vscode.window.showErrorMessage('No se pudo leer el historial. Revise el panel «Framework SQL QA».'); salida.show(true); return; }
+  let datos;
+  try { datos = JSON.parse(r.stdout.slice(r.stdout.indexOf('{'))); } catch (e) { vscode.window.showErrorMessage('La CLI devolvió una respuesta que no se pudo leer.'); return; }
+  const panel = vscode.window.createWebviewPanel('frameworkSqlHistorial', 'SQL QA: Historial', vscode.ViewColumn.Active, { enableScripts: false });
+  panel.webview.html = htmlHistorial(datos, proyecto.trim());
+}
+
 function activate(ctx) {
   ctx.subscriptions.push(
     vscode.commands.registerCommand('frameworkSql.runSuite', () => ejecutarSuite(ctx)),
     vscode.commands.registerCommand('frameworkSql.importExcel', () => importarExcel(ctx)),
     vscode.commands.registerCommand('frameworkSql.exportResults', () => exportarResultados(ctx)),
+    vscode.commands.registerCommand('frameworkSql.viewHistory', () => verHistorial(ctx)),
     salida);
 }
 function deactivate() {}

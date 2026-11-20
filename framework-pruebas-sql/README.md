@@ -204,7 +204,7 @@ pytest -v -m oracle_integration
 <!-- GENERADO:inicio resumen -->
 <!-- Bloque generado por scripts/docs/gen_docs.py; no editar a mano. -->
 
-**Versión de la API:** 2.0.0 · **Operaciones HTTP documentadas (OpenAPI):** 53 · **Tablas de la base interna (SQLite):** 8 · **Archivos de prueba:** 40 · **Funciones `test_` (recuento estático; no prueba que pasen):** 405
+**Versión de la API:** 2.0.0 · **Operaciones HTTP documentadas (OpenAPI):** 53 · **Tablas de la base interna (SQLite):** 8 · **Archivos de prueba:** 41 · **Funciones `test_` (recuento estático; no prueba que pasen):** 409
 
 | Grupo de endpoints | Rutas |
 | --- | --- |
@@ -224,7 +224,7 @@ pytest -v -m oracle_integration
 
 **Tablas de la base interna:** `projects`, `users`, `connection_profiles`, `test_cases`, `test_suites`, `usage_events`, `execution_history`, `suite_test_case` (diccionario en [docs/generated/diccionario-datos.md](docs/generated/diccionario-datos.md)).
 
-**Subcomandos de la CLI** (`python -m app.cli`): `export-excel`, `import-excel`, `init-db`, `run`.
+**Subcomandos de la CLI** (`python -m app.cli`): `export-excel`, `history`, `import-excel`, `init-db`, `run`.
 
 **Documentación del repositorio:**
 
