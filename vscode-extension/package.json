@@ -52,5 +52,24 @@
         }
       }
     }
-  }
+  },
+  "icon": "icon.png",
+  "keywords": [
+    "sql",
+    "oracle",
+    "testing",
+    "qa",
+    "data quality",
+    "excel",
+    "cli",
+    "database"
+  ],
+  "galleryBanner": {
+    "color": "#1E1B4B",
+    "theme": "dark"
+  },
+  "bugs": {
+    "url": "https://github.com/UPT-FAING-EPIS/si783-2026-ii-si783-2026-ii-proyecto-group-4/issues"
+  },
+  "homepage": "https://ssjkvinf.github.io/si783-grupo4-docs/"
 }
