@@ -1,5 +1,7 @@
 # Cómo usar las fuentes de los informes (FD01–FD05)
 
+> **Nota histórica (29‑nov‑2026):** esta guía y las fuentes de esta carpeta son notas de trabajo del 20‑oct‑2026. Los documentos vigentes están en `entregables/unidad-3/` y los PDF de la raíz ya son esas versiones (los originales de la Unidad I siguen en el historial de Git).
+
 ## Dónde están los originales (verificado el 20‑oct‑2026)
 
 | Documento | Ubicación | Estado |
