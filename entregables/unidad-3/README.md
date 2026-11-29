@@ -4,14 +4,15 @@ Documentos del proyecto **Framework de pruebas SQL** para el curso Base de Datos
 
 | Documento | Versión | Archivo | Cambio en la Unidad III |
 |---|---|---|---|
-| FD06 · Propuesta del Proyecto | 2.2 | [docx](FD06-EPIS-Propuesta_del_Proyecto.docx) · [pdf](FD06-EPIS-Propuesta_del_Proyecto.pdf) | Comando de historial y extensión publicada |
-| FD01 · Informe de Factibilidad | 2.2 | [docx](FD01-EPIS-Informe_de_Factibilidad.docx) · [pdf](FD01-EPIS-Informe_de_Factibilidad.pdf) | Cifras de las pruebas locales |
-| FD02 · Documento de Visión | 2.2 | [docx](FD02-EPIS-Informe_Vision.docx) · [pdf](FD02-EPIS-Informe_Vision.pdf) | Extensión publicada en el Marketplace |
-| FD03 · Especificación de Requerimientos (SRS) | 2.2 | [docx](FD03-EPIS-Informe_Especificacion_Requerimientos.docx) · [pdf](FD03-EPIS-Informe_Especificacion_Requerimientos.pdf) | Historial y extensión publicada |
+| FD06 · Propuesta del Proyecto | 2.2 | [docx](FD06-EPIS-Propuesta_del_Proyecto.docx) · [pdf](FD06-EPIS-Propuesta_del_Proyecto.pdf) | Propuesta de precios, historial y extensión publicada |
+| FD01 · Informe de Factibilidad | 2.2 | [docx](FD01-EPIS-Informe_de_Factibilidad.docx) · [pdf](FD01-EPIS-Informe_de_Factibilidad.pdf) | Modelo de precios y cifras de las pruebas locales |
+| FD02 · Documento de Visión | 2.2 | [docx](FD02-EPIS-Informe_Vision.docx) · [pdf](FD02-EPIS-Informe_Vision.pdf) | Planes y precios (4.4) y extensión publicada |
+| FD03 · Especificación de Requerimientos (SRS) | 2.2 | [docx](FD03-EPIS-Informe_Especificacion_Requerimientos.docx) · [pdf](FD03-EPIS-Informe_Especificacion_Requerimientos.pdf) | Secciones de empresa de la plantilla (con organigrama), historial y extensión |
 | FD04 · Arquitectura de Software (SAD) | 2.2 | [docx](FD04-EPIS-Informe_SAD.docx) · [pdf](FD04-EPIS-Informe_SAD.pdf) | Operaciones de la API, historial, extensión y pruebas |
-| FD05 · Informe Final | 1.2 | [docx](FD05-EPIS-Informe_Final.docx) · [pdf](FD05-EPIS-Informe_Final.pdf) | Extensión publicada (figura 28), historial y cifras de pruebas |
+| FD05 · Informe Final | 1.2 | [docx](FD05-EPIS-Informe_Final.docx) · [pdf](FD05-EPIS-Informe_Final.pdf) | Precios de venta, extensión publicada, historial y cifras de pruebas |
 | Diccionario de Datos | 1.0 | [docx](Diccionario_de_Datos.docx) · [pdf](Diccionario_de_Datos.pdf) | Sin cambios |
 | Estándar de Programación | 1.0 | [docx](Estandar_de_Programacion.docx) · [pdf](Estandar_de_Programacion.pdf) | Sin cambios |
+| Presentación (16 diapositivas) | — | [pptx](Framework_Pruebas_SQL_Expo.pptx) · [pdf](Framework_Pruebas_SQL_Expo.pdf) | Diapositiva 12: CLI y Marketplace |
 
 **Estado comprobado el 29‑nov‑2026:**
 
@@ -21,5 +22,7 @@ Documentos del proyecto **Framework de pruebas SQL** para el curso Base de Datos
 - **Documentación generada:** `gen_docs.py --check` informa 54 archivos al día.
 - **Extensión de VS Code:** [«Framework SQL QA» 1.1.0 en el Marketplace](https://marketplace.visualstudio.com/items?itemName=si783-grupo4.framework-sql-qa).
 - **Documentación técnica:** <https://ssjkvinf.github.io/si783-grupo4-docs/> (copia espejo).
+
+**Precios:** son una propuesta calculada a partir de los costos del FD01; no hay ventas ni se validaron con clientes. «SQL QA Soluciones» es un emprendimiento propuesto, no constituido.
 
 **Pendiente:** el objetivo OS‑5 (tiempo hasta el primer resultado, medido con personas) sigue sin medir. Los videos que pide la Unidad III no forman parte de esta carpeta.
