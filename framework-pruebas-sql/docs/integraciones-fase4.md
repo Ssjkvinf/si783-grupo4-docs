@@ -1,6 +1,6 @@
 # Fase 4: dashboard de uso e integraciones
 
-Estado: implementado y probado **en local**. Lo que depende de GitHub o Azure está marcado como **pendiente de verificar**.
+Estado: implementado. El workflow de comprobaciones SQL se ejecutó en GitHub (evidencias en el Anexo C del informe final). Las secciones de «qué se probó» describen las pruebas locales hechas durante el desarrollo.
 
 ## 1. Dashboard «Uso del producto»
 
@@ -57,17 +57,17 @@ Para ver el fallo a propósito: ejecutar manualmente con `provocar_dato_invalido
 | Integración | Qué sí demuestra | Qué no demuestra / riesgo |
 |---|---|---|
 | CLI | Ejecuta casos/suites con el mismo motor y política, devuelve código útil y reportes. Sirve como compuerta de CI. | Es otro cliente de la misma aplicación: si el ingeniero exige una herramienta externa, por sí sola es débil. |
-| GitHub Actions | Ejecuta el producto (no solo sus pruebas) contra un Oracle desechable y conserva el informe. | **Nunca se ejecutó en GitHub**: solo hay pruebas estáticas del YAML. No corre contra la base de Azure. |
+| GitHub Actions | Ejecuta el producto (no solo sus pruebas) contra un Oracle desechable y conserva el informe. | Se ejecutó en GitHub: una corrida con todo en PASS y otra con un dato inválido a propósito, que falla. No corre contra la base de Azure. |
 | Excel | Flujo de ida y vuelta con validaciones. | Es una integración por formato de archivo, no con un servicio. Preguntar al ingeniero si cuenta como integración. |
 
 ## 6. Aclaración sobre Liquibase (Fase 3)
 
-Ver el informe de Fase 4 en la conversación: la ejecución con H2 en modo Oracle solo valida la sintaxis y el orden de los changesets contra un motor distinto; **no es prueba contra Oracle real**. La verificación real queda para el workflow `db-objects.yml`/`sql-checks.yml` en GitHub.
+La ejecución con H2 en modo Oracle solo valida la sintaxis y el orden de los changesets contra un motor distinto; **no es prueba contra Oracle real**. La verificación real queda para el workflow `db-objects.yml`/`sql-checks.yml` en GitHub.
 
 ## 7. Qué se probó y qué falta
 
 Probado en local: migración (subida, bajada, `alembic check`), métricas con reloj fijo, API, Excel con openpyxl real, CLI en proceso y como subproceso, interfaz con navegador sin cabeza. El objetivo de los casos de CLI/API fue un **sustituto SQLite de Oracle** (`tests/fake_oracle.py`), no Oracle.
-Pendiente: ejecutar `sql-checks.yml` en GitHub; repetir la demostración contra un Oracle real desechable; capturas reales (las generadas usan historial sintético).
+Después de esas pruebas locales, `sql-checks.yml` se ejecutó en GitHub contra un Oracle desechable (Anexo C del informe final).
 
 ## 8. Demostración corta (Kevin y Gerald, ~5 min)
 
@@ -87,8 +87,8 @@ Estado: creado y probado **en local** (pruebas estáticas y la CLI real con SQLi
 | Pieza | Dónde | Qué hace |
 |---|---|---|
 | Tareas | `.vscode/tasks.json` | *Terminal → Ejecutar tarea*: ejecutar suite, validar/importar Excel y exportar resultados. La contraseña se pide oculta y viaja por `FW_ORACLE_PASSWORD`. |
-| Skill para agentes | `.claude/skills/comprobaciones-sql/SKILL.md` | Enseña a un agente (p. ej. Claude Code) a usar la CLI, leer los códigos de salida y respetar las reglas de seguridad (sin contraseña en comandos, solo TEST). |
-| Extensión | `vscode-extension/` (`framework-sql-qa-1.1.0.vsix`) | Comandos «SQL QA: Ejecutar suite / Importar casos desde Excel / Exportar resultados a Excel / Ver historial de ejecuciones». Lanza la CLI, muestra el código de salida, abre el reporte Markdown y, con «Ver historial», un panel dentro de VS Code con las últimas ejecuciones. |
+| Skill para agentes | `skills/comprobaciones-sql/SKILL.md` | Enseña a un agente a usar la CLI, leer los códigos de salida y respetar las reglas de seguridad (sin contraseña en comandos, solo TEST). |
+| Extensión | `vscode-extension/` (publicada en el [Marketplace](https://marketplace.visualstudio.com/items?itemName=si783-grupo4.framework-sql-qa)) | Comandos «SQL QA: Ejecutar suite / Importar casos desde Excel / Exportar resultados a Excel / Ver historial de ejecuciones». Lanza la CLI, muestra el código de salida, abre el reporte Markdown y, con «Ver historial», un panel dentro de VS Code con las últimas ejecuciones. |
 
 Instalar la extensión: Extensiones → «⋯» → «Instalar desde VSIX…». Reconstruirla: `cd vscode-extension && npx @vscode/vsce package --no-dependencies`.
 Límite: la extensión es un lanzador de la CLI (no tiene panel propio ni lista de casos); requiere Python con las dependencias del proyecto.

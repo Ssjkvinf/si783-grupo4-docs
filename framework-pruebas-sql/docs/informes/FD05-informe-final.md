@@ -1,5 +1,7 @@
 # FD05 — Informe final (borrador editable)
 
+> **Borrador histórico.** No es el informe vigente: las versiones entregadas están en `entregables/unidad-3/` del repositorio.
+
 > Sigue el índice de la plantilla oficial `FD05-EPIS-Informe ProyectoFinal.docx` (Antecedentes, Planteamiento del problema, Marco teórico, Desarrollo de la solución, Presupuesto, Conclusiones, Recomendaciones, Bibliografía, Anexos). Es **texto para pegar en esa plantilla**; no se generó el `.docx`.
 > Datos de portada: Universidad Privada de Tacna · Facultad de Ingeniería · EPIS · Curso: Calidad y Pruebas de Software · Docente: Ing. Patrick Cuadros Quiroga · Integrantes: Kevin Elvis Hinojosa Calloapaza (2023078335), Gerald Deybi Zevallos Pinto (2023078691) · Tacna – Perú · 2026. Control de versiones: 1.0, KHC/GZP, fecha de la entrega (**borrar** el ejemplo «MPV/ELV/ARV 10/10/2020» de la plantilla).
 > Convención: **[Hecho]** verificado en el repositorio · **[Fuente]** respaldado por una fuente leída · **[Meta]**/**[Hipótesis]** sin medir · **[Futuro]** no implementado. Las capturas con datos sintéticos, H2 o sustitutos SQLite se rotulan «ilustrativa».

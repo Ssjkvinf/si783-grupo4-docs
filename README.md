@@ -22,7 +22,8 @@ Las reglas del motor dependen del ambiente asignado al perfil: `TEST` permite pr
 ```text
 .
 ├── README.md                  # Presentación y acceso al proyecto
-├── FD01…FD06                 # Formatos y documentos académicos
+├── FD0x_…_FrameworkSQL.pdf   # PDF vigentes de FD01 a FD06
+├── entregables/              # Documentos por unidad (Word y PDF)
 ├── framework-pruebas-sql/    # Aplicación y pruebas
 │   ├── app/                  # API, servicios, modelos y motor SQL
 │   ├── frontend/             # HTML, CSS y JavaScript
@@ -33,7 +34,7 @@ Las reglas del motor dependen del ambiente asignado al perfil: `TEST` permite pr
 └── media/                    # Recursos de los entregables
 ```
 
-La [guía técnica del sistema](framework-pruebas-sql/README.md) contiene el detalle de instalación local, módulos y pruebas. Los documentos `FD01` a `FD06` corresponden a factibilidad, visión, requisitos, arquitectura, proyecto final y propuesta, respectivamente; cada documento debe revisarse contra la versión del sistema entregada.
+La [guía técnica del sistema](framework-pruebas-sql/README.md) contiene el detalle de instalación local, módulos y pruebas. Los documentos `FD01` a `FD06` corresponden a factibilidad, visión, requisitos, arquitectura, proyecto final y propuesta, respectivamente; cada documento debe revisarse contra la versión del sistema entregada. Las versiones vigentes en Word y PDF, junto con el Diccionario de Datos y el Estándar de Programación, están en [`entregables/unidad-3/`](entregables/unidad-3/).
 
 ## Tecnologías y arquitectura
 
@@ -76,7 +77,7 @@ Todo lo que sigue se genera o se ejecuta con GitHub Actions; cada enlace lleva a
 | Objetos de base de datos (Alembic y Liquibase) | [workflow `db-objects.yml`](https://github.com/UPT-FAING-EPIS/si783-2026-ii-si783-2026-ii-proyecto-group-4/actions/workflows/db-objects.yml) |
 | Copias de seguridad y restauración | [workflow `backup.yml`](https://github.com/UPT-FAING-EPIS/si783-2026-ii-si783-2026-ii-proyecto-group-4/actions/workflows/backup.yml) |
 | Documentación generada (README, diccionario, diagramas) | [workflow `docs-generate.yml`](https://github.com/UPT-FAING-EPIS/si783-2026-ii-si783-2026-ii-proyecto-group-4/actions/workflows/docs-generate.yml) |
-| Integración con Visual Studio Code | [`vscode-extension/`](vscode-extension/) (extensión `.vsix`), [`.vscode/tasks.json`](.vscode/tasks.json) y el [skill](.claude/skills/comprobaciones-sql/SKILL.md) |
+| Integración con Visual Studio Code | Extensión [«Framework SQL QA» en el Marketplace](https://marketplace.visualstudio.com/items?itemName=si783-grupo4.framework-sql-qa) (código en [`vscode-extension/`](vscode-extension/)), [`.vscode/tasks.json`](.vscode/tasks.json) y el [skill](skills/comprobaciones-sql/SKILL.md) |
 | Integración con GitHub Actions, Excel y CLI | [`framework-pruebas-sql/docs/integraciones-fase4.md`](framework-pruebas-sql/docs/integraciones-fase4.md) |
 
 **Nota sobre GitHub Pages:** el repositorio de la organización no permite activar Pages a las cuentas del equipo (se requiere un permiso de administrador y el workflow termina con el error 404 «Pages no habilitado»). Para demostrar que el flujo funciona, la documentación se publica desde una **copia espejo** del repositorio en la cuenta personal de uno de los integrantes. El contenido y el workflow (`pages.yml`) son los mismos.

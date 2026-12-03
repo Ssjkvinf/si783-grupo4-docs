@@ -31,7 +31,7 @@ def test_las_tareas_llaman_a_la_cli_y_la_clave_va_por_entorno_oculta():
 
 
 def test_el_skill_prohibe_pasar_la_clave_y_otros_ambientes():
-    s = (REPO / ".claude" / "skills" / "comprobaciones-sql" / "SKILL.md").read_text(encoding="utf-8")
+    s = (REPO / "skills" / "comprobaciones-sql" / "SKILL.md").read_text(encoding="utf-8")
     assert s.startswith("---\nname: comprobaciones-sql\n") and "description:" in s.split("---")[1]
     assert "Nunca" in s and "FW_ORACLE_PASSWORD" in s and "--env TEST" in s
 

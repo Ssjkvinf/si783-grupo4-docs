@@ -3,7 +3,7 @@ name: Documentación técnica (Pages)
 # Construye el sitio MkDocs (clases, métodos y propiedades desde los docstrings, diccionario, diagramas, informes)
 # y lo publica en GitHub Pages SOLO en push a main o con ejecución manual. En pull_request solo construye.
 # Requisitos manuales, una vez: en Settings → Pages elegir «Source: GitHub Actions».
-# ESTE FLUJO NO SE HA EJECUTADO EN GITHUB y NO SE PUBLICÓ NADA: solo se construyó el sitio en local con `mkdocs build --strict`.
+# En el repositorio de la organización no se pudo activar Pages (requiere un administrador): el sitio se publica desde una copia espejo.
 
 on:
   pull_request:

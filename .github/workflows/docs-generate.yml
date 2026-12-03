@@ -10,7 +10,7 @@ name: Documentación (generar)
 # generados SE VERSIONAN y quien cambie modelos, endpoints, infraestructura, frontend o pruebas ejecuta antes
 # `python scripts/docs/gen_docs.py` y sube el resultado en el mismo PR. Si el flujo falla, el artefacto «documentacion-generada»
 # trae exactamente lo que habría que subir.
-# ESTE FLUJO NO SE HA EJECUTADO EN GITHUB (solo se probó el script en local y la sintaxis del archivo).
+# Las evidencias de sus ejecuciones en GitHub están en el Anexo C del informe final.
 
 on:
   pull_request:

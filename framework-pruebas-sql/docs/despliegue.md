@@ -43,4 +43,4 @@ docker compose -f infra/production/compose.yml --env-file infra/production/.env.
 *Nota: No utilice `alembic downgrade`. El rollback de base de datos se realiza restaurando los volúmenes físicos respaldados.*
 
 > [!NOTE]
-> El despliegue cloud definitivo continúa pendiente de configuración DNS y variables de entorno finales.
+> La aplicación está desplegada en una máquina virtual de Azure: <https://frameworksql-upt.westus3.cloudapp.azure.com/ui/>. El procedimiento automatizado está en el [Manual Técnico](manual-tecnico.md) y en el [Runbook de Azure](runbook-azure.md).
