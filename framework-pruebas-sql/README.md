@@ -1,7 +1,7 @@
-# Framework de Pruebas de Base de Datos SQL
+# Framework de pruebas SQL
 
 ## 1. Nombre Oficial
-**Framework de pruebas de base de datos SQL**
+**Framework de pruebas SQL: aplicación web para repetir comprobaciones sobre bases de datos Oracle y conservar su evidencia de ejecución**
 
 ## 2. Objetivo
 El objetivo del sistema es permitir definir, ejecutar, validar y registrar pruebas automáticas sobre bases de datos SQL relacionales (con Oracle como motor objetivo para el MVP), aplicando `ROLLBACK` a las operaciones de datos permitidas (un control con límites, no una garantía universal) y conservando la evidencia de cada ejecución.
@@ -29,7 +29,7 @@ El sistema sigue una arquitectura modular y desacoplada por capas:
   - `ProjectService`: Inicialización transparente del proyecto predeterminado ("Proyecto general", ID=1).
 - **Engine (Motor SQL y Validación)**:
   - `TargetDatabaseExecutor`: Administración de conexiones Oracle (o simuladas en pruebas), validación estricta de sentencias (bloqueo de DDL/comandos peligrosos y múltiples sentencias) y aplicación de `ROLLBACK` obligatorio.
-  - `ValidationContext` / `RowCountValidation` / `ExistenceValidation`: Patrón Strategy para la comparación de resultados esperados vs. obtenidos.
+  - `ValidationContext` / `RowCountValidation` / `ScalarValueValidation` / `ExistenceValidation`: Patrón Strategy para la comparación de resultados esperados vs. obtenidos.
 - **Models**: Esquemas Pydantic v2 con validación estricta de tipos de datos y modelos ORM de SQLAlchemy.
 
 ## 5. Requisitos de Sistema
@@ -77,7 +77,7 @@ No abras `frontend/index.html` mediante `file://`, porque el flujo oficial utili
 pytest -v
 ```
 *Nota: Las pruebas automáticas corren sobre una base de datos SQLite en memoria aislada (`:memory:`) sin alterar `framework_interno.db` ni requerir una conexión Oracle real.*
-El total de pruebas de la suite completa se informa en los resultados. Las pruebas Oracle se ejecutaron contra un Oracle Free local desechable el 18‑oct‑2026 (23 pruebas Oracle superadas) y el 26‑oct‑2026 (28 pruebas Oracle superadas, incluidas las de usuarios, análisis de tablas y comparación); el resultado actual de la suite sin Oracle se ve con `python -m pytest -q` (ver `docs/informes/FD05-informe-final.md` §6.3). La contraseña se solicita únicamente al probar o ejecutar y nunca se persiste. Para entornos de Producción, el sistema aplica una estricta política de solo lectura (SELECT).
+Resultado local del 29‑nov‑2026, sin Oracle: 544 pruebas, 515 superadas, 29 omitidas (28 requieren un Oracle real y 1, Terraform) y 0 fallidas. Las pruebas con Oracle se ejecutaron contra un Oracle Free local desechable el 18‑oct‑2026 (23 superadas) y el 26‑oct‑2026 (28 superadas, incluidas las de usuarios, análisis de tablas y comparación). El detalle está en el informe final, `entregables/unidad-3/`. La contraseña se solicita únicamente al probar o ejecutar y nunca se persiste. Para entornos de Producción, el sistema aplica una estricta política de solo lectura (SELECT).
 
 ## 11. Uso del Archivo `.env.example`
 Copia la plantilla de variables de entorno y ajusta los valores locales si es necesario:
@@ -108,7 +108,7 @@ Los datos del perfil Oracle se registran desde la interfaz. La contraseña se so
 
 ## 13. Capacidades de Despliegue
 - [x] Validación Oracle Real: Ejecución comprobada contra Oracle Free en un contenedor Docker local desechable (18‑oct‑2026 y 26‑oct‑2026; la imagen Docker de la aplicación también se probó contra ese Oracle).
-- [x] Preparación de producción y despliegue: variables, almacenamiento persistente, acceso protegido (despliegue en la nube sigue pendiente).
+- [x] Producción y despliegue: variables, almacenamiento persistente, acceso protegido y aplicación desplegada en una máquina virtual de Azure.
 
 ## 14. Advertencia de Seguridad
 > [!CAUTION]
@@ -158,7 +158,11 @@ framework_pruebas_sql/
 - [Fase 4: dashboard de uso e integraciones (Excel, CLI, GitHub Actions)](docs/integraciones-fase4.md)
 
 ## 18. Estado Real del Despliegue
-Actualmente, el despliegue automático mediante GitHub Actions está configurado para integración continua (CI). El despliegue a un proveedor Cloud sigue pendiente de variables de entorno y DNS definitivos.
+La aplicación está desplegada en Azure: <https://frameworksql-upt.westus3.cloudapp.azure.com/ui/> (estado: [`/health`](https://frameworksql-upt.westus3.cloudapp.azure.com/health)). Su disponibilidad depende de que la máquina virtual esté encendida.
+
+GitHub Actions prueba cada cambio; el workflow `release.yml` publica la imagen en GHCR y `deploy.yml` la despliega por SSH, comprueba `/health` y vuelve a la imagen anterior si falla (ambos se lanzan de forma manual). La máquina virtual actual no se creó con Terraform: este gestiona los recursos de apoyo. Los detalles están en el [Manual Técnico](docs/manual-tecnico.md).
+
+La extensión [«Framework SQL QA»](https://marketplace.visualstudio.com/items?itemName=si783-grupo4.framework-sql-qa) está publicada en el Marketplace de Visual Studio Code.
 
 ## 19. Oracle Database Free para Pruebas Locales
 

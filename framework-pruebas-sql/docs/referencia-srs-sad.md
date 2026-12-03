@@ -38,9 +38,9 @@ El **Framework de Pruebas de Base de Datos SQL** es un entorno diseñado para ev
 
 ## 6. Decisiones Técnicas y Limitaciones Actuales
 - Las contraseñas de las conexiones Oracle nunca se persisten en base de datos; se solicitan en tiempo de ejecución para cada ejecución DML o prueba de conectividad.
-- El despliegue se ha preparado mediante Docker y Docker Compose (`infra/production/compose.yml`), asegurando persistencia mediante volúmenes de Docker, aunque el despliegue a producción cloud se encuentra marcado como pendiente de DNS y secretos finales de CI/CD.
+- El despliegue usa Docker y Docker Compose (`infra/production/compose.yml`), con volúmenes para conservar los datos, en una máquina virtual de Azure.
 - Para evitar efectos secundarios en el repositorio local durante las pruebas automáticas con Pytest, se utiliza una base de datos SQLite en memoria (`:memory:`).
-- Se cuenta con automatización CI/CD limitada intencionalmente (deploy truncado) hasta proveer infraestructura productiva.
+- La automatización con GitHub Actions cubre pruebas, publicación de la imagen, despliegue con verificación de `/health`, copias de seguridad y documentación; la publicación y el despliegue se lanzan de forma manual.
 
 ## 7. Políticas de Seguridad por Ambiente
 - **TEST:** Permite la ejecución de sentencias DML (INSERT, UPDATE, DELETE) encapsuladas en una transacción estricta con ROLLBACK automático obligatorio.

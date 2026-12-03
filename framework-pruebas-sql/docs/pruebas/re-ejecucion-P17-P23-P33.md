@@ -3,7 +3,7 @@
 **Ejecutado por:** Gerald Zevallos Pinto · 14 de noviembre de 2026 · cuenta `admin`
 **Dónde:** aplicación desplegada en Azure (`https://frameworksql-upt.westus3.cloudapp.azure.com/ui/`)
 **Conexión:** «Demo Oracle Azure» (ambiente TEST), proyecto «Proyecto general»
-**Documento completo:** [Pruebas_de_Sistemita.docx](Pruebas_de_Sistemita.docx) (34 pruebas; resultados actualizados)
+**Documento completo:** [Pruebas_del_Sistema.docx](Pruebas_del_Sistema.docx) (34 pruebas; resultados actualizados)
 
 | # | Prueba | 1 de noviembre | 14 de noviembre (v1.0.2) |
 |---|--------|----------------|--------------------------|

@@ -1,10 +1,12 @@
 # Evaluación del reto de integración
 
+> **Nota de trabajo:** evaluación escrita durante el desarrollo. El estado vigente del reto está en el informe final (sección 4.7).
+
 **Decisión que corresponde a Kevin y Gerald.** Este documento evalúa y recomienda; no implementa nada nuevo.
 
 ## 1. Qué pide la consigna
 
-Texto del encargo (el original de la consigna **no se encontró como archivo**; ver `docs/informes/LEEME.md`): «integrar 3 herramientas externas (GitHub, Office, Jira, módulo de IDE, CLI, etc.) o integrar con VS Code mediante extensión, skill o agente». La rúbrica de 20 puntos que se conoce **no tiene una fila propia para el reto**: conviene preguntar al docente si puntúa y cómo.
+Texto de la consigna: «integrar 3 herramientas externas (GitHub, Office, Jira, módulo de IDE, CLI, etc.) o integrar con VS Code mediante extensión, skill o agente». La rúbrica de 20 puntos que se conoce **no tiene una fila propia para el reto**: conviene preguntar al docente si puntúa y cómo.
 
 ## 2. Evaluación honesta de lo que existe
 
@@ -13,10 +15,10 @@ Criterio aplicado: una integración cuenta si **el producto hace algo útil con 
 | Integración | Qué hace de verdad (verificable) | ¿Cumple la redacción? | Debilidades |
 | --- | --- | --- | --- |
 | **CLI** (`python -m app.cli`) | Importa/exporta Excel, ejecuta casos o una suite contra Oracle y devuelve 0/1/2/3/4; escribe Markdown, JUnit y JSON; contraseña solo por variable de entorno. 19 pruebas, incluida ejecución como subproceso. | **Sí, literalmente**: «CLI» figura en la lista. | Es un cliente del propio producto; un docente puede decir que no integra nada externo. Probada con un sustituto SQLite de Oracle, **no con Oracle real**. |
-| **GitHub Actions** (`.github/workflows/sql-checks.yml`) | Levanta un Oracle desechable, aplica Liquibase, importa un Excel de reglas, ejecuta la CLI, publica resumen y artefactos y falla con el código de la CLI. | **Sí, en la redacción** («GitHub»), **si se ejecuta**. | **Nunca se ejecutó en GitHub**: solo hay análisis estático. El producto no llama a la API de GitHub; es el workflow el que usa al producto (es integración con CI, no con GitHub como servicio). |
+| **GitHub Actions** (`.github/workflows/sql-checks.yml`) | Levanta un Oracle desechable, aplica Liquibase, importa un Excel de reglas, ejecuta la CLI, publica resumen y artefactos y falla con el código de la CLI. | **Sí, en la redacción** («GitHub»). | Se ejecutó después en GitHub (Anexo C del informe final). El producto no llama a la API de GitHub; es el workflow el que usa al producto (es integración con CI, no con GitHub como servicio). |
 | **Excel** (`app/services/excel_io.py`) | Plantilla con lista desplegable, importación todo-o-nada con validación (SQL, fórmulas, tamaño, duplicados), exportación de casos y de resultados con colores. 33 pruebas con openpyxl real. | **Sí en la redacción** («Office»). | Es integración por formato de archivo (no usa Excel ni Microsoft 365). No se abrió en Excel real en esta fase. |
 
-Veredicto: **por la lista literal, GitHub + Office + CLI son tres herramientas nombradas.** La profundidad es desigual: Excel y la CLI están probadas en local; GitHub Actions está sin demostrar. Si el docente interpreta «externa» de forma estricta, la CLI es la más cuestionable.
+Veredicto: **por la lista literal, GitHub + Office + CLI son tres herramientas nombradas.** La profundidad es desigual: Excel y la CLI están probadas en local; GitHub Actions se ejecutó después en GitHub (Anexo C del informe final). Si el docente interpreta «externa» de forma estricta, la CLI es la más cuestionable.
 
 ## 3. Opciones
 

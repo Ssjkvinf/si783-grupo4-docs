@@ -507,16 +507,6 @@ def build_reference_pages():
 
 NAV_FIJA = [
     ("Inicio", "index.md"),
-    ("Informes (fuentes editables)", [
-        ("Cómo usar estas fuentes", "informes/LEEME.md"),
-        ("Matriz de afirmaciones FD01–FD04", "informes/matriz-afirmaciones.md"),
-        ("Corrección de FD03 y FD04 (Fase 1)", "correccion-fd03-fd04.md"),
-        ("FD01 (parche)", "informes/FD01-parche.md"),
-        ("FD02 (parche)", "informes/FD02-parche.md"),
-        ("FD03 (fuente corregida)", "informes/FD03-fuente-corregida.md"),
-        ("FD04 (fuente corregida)", "informes/FD04-fuente-corregida.md"),
-        ("FD05 Informe final (borrador)", "informes/FD05-informe-final.md"),
-    ]),
     ("Resumen de una página", "resumen-una-pagina.md"),
     ("Problema y objetivos", "problema-y-objetivos.md"),
     ("Estándar de programación", "estandar-programacion.md"),
@@ -545,9 +535,6 @@ NAV_FIJA = [
         ("Guion y preguntas del jurado", "demostracion-sustentacion.md"),
         ("Demostración de la Fase 2", "demostracion-fase2.md"),
         ("Protocolo de usabilidad", "protocolo-usabilidad.md"),
-        ("Evaluación del reto de integración", "evaluacion-reto-integracion.md"),
-        ("Publicación en GitHub", "publicacion-github.md"),
-        ("Tareas para Gerald", "tareas-gerald.md"),
     ]),
 ]
 

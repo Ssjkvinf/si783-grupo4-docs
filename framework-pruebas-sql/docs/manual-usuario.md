@@ -87,3 +87,25 @@ Panel con cifras calculadas desde los datos guardados: ejecuciones por día, PAS
 ## 8. Ayuda
 
 La sección **Ayuda** resume los tres pasos, explica PASS/FAIL/ERROR y los roles, qué protege la aplicación y preguntas frecuentes.
+
+## 9. Cargar casos desde Excel
+
+En **Casos de Prueba**:
+
+1. Pulse **Plantilla** para descargar el formato. La hoja se llama `Casos` y tiene las columnas Nombre, Descripción, SQL, Validación, Esperado y Suites.
+2. Escriba una comprobación por fila. El Excel guarda la consulta y lo que se espera; los datos que se revisan están en Oracle.
+3. Pulse **Importar Excel**, elija el archivo y qué hacer si un caso ya existe (omitirlo o actualizarlo). Pulse **Validar** y luego **Importar ahora**.
+
+Si una fila tiene un error, no se importa ninguna. Importar no ejecuta nada: después ejecute cada caso o la suite indicada en la columna Suites. **Exportar** descarga los casos guardados.
+
+## 10. Usarlo desde Visual Studio Code
+
+1. Instale la extensión [«Framework SQL QA»](https://marketplace.visualstudio.com/items?itemName=si783-grupo4.framework-sql-qa).
+2. Abra la carpeta del proyecto. Necesita Python con las dependencias instaladas (`pip install -r framework-pruebas-sql/requirements.txt`).
+3. Pulse **Ctrl+Shift+P** y escriba **SQL QA**. Hay cuatro comandos: importar casos desde Excel, ejecutar una suite, ver el historial y exportar resultados.
+
+Al ejecutar una suite se escriben el proyecto, el **nombre exacto de la suite**, los datos de conexión y la contraseña (oculta; no se guarda). Su Oracle debe ser accesible desde su computadora.
+
+El historial de la extensión es el de **esa computadora**: no es el mismo que el de la web.
+
+La línea de comandos y la automatización con GitHub Actions se explican en el [Manual Técnico](manual-tecnico.md).
