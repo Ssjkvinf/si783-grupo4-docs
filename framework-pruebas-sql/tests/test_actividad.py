@@ -123,3 +123,20 @@ def test_las_ejecuciones_del_historial_aparecen_con_su_cuenta_y_fecha(setup_isol
     assert '"invitado"' in csv and '"FAIL"' in csv and '"SELECT 1 FROM dual"' in csv
     assert de_invitado[0]["sql"] == "SELECT 1 FROM dual"
     assert _eventos(admin, category="sesion", username="invitado") == []
+
+
+def test_dias_de_uso_y_visitas_salen_del_historial(setup_isolated_db):
+    admin, _ = _ingresar()
+    mediodia = (datetime.now(timezone.utc) - timedelta(days=5)).replace(hour=12, minute=0, second=0, microsecond=0)
+    db = setup_isolated_db
+    proyecto = Project(name="Demo")
+    db.add(proyecto)
+    db.commit()
+    # Tres pruebas seguidas, otra dos horas después y otra al día siguiente: 2 días y 3 visitas.
+    for minutos in (0, 10, 35, 155, 24 * 60):
+        db.add(ExecutionHistory(project_id=proyecto.id, status="PASS", executed_at=mediodia + timedelta(minutes=minutos),
+                                duration_ms=1, executed_sql="SELECT 1 FROM dual", executed_by="invitado"))
+    db.commit()
+    resumen = admin.get("/api/activity/summary", params={"tz": 300}).json()
+    fila = next(p for p in resumen["personas"] if p["usuario"] == "invitado")
+    assert (fila["dias_uso"], fila["visitas"], fila["ejecuciones"], fila["ingresos"]) == (2, 3, 5, 0)

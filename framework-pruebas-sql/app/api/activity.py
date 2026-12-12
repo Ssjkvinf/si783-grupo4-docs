@@ -16,9 +16,10 @@ Categoria = Optional[Literal["sesion", "ejecucion", "cambio", "cuenta", "descarg
 
 
 @router.get("/activity/summary")
-def resumen_de_actividad(days: int = Query(30, ge=1, le=365), db: Session = Depends(get_db)):
+def resumen_de_actividad(days: int = Query(30, ge=1, le=365), tz: int = Query(0, ge=-840, le=840),
+                         db: Session = Depends(get_db)):
     """Totales del periodo y una fila por cuenta."""
-    return activity_service.resumen(db, days)
+    return activity_service.resumen(db, days, tz)
 
 
 @router.get("/activity/events")

@@ -145,7 +145,7 @@ Cuenta lo que existe en cada módulo y cuánto tiene docstring. **Documentada** 
 | `app.security.auth` | `problemas_de_usuario` | 84 |
 | `app.security.target_policy` | `allowed_hosts` | 20 |
 | `app.services.activity_service` | `eventos` | 172 |
-| `app.services.activity_service` | `resumen` | 218 |
+| `app.services.activity_service` | `resumen` | 245 |
 | `app.services.analisis_tabla` | `nombre_de_caso` | 140 |
 | `app.services.comparacion` | `clasificar` | 32 |
 | `app.services.excel_io` | `build_template` | 99 |

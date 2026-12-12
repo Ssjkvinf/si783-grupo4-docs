@@ -175,15 +175,38 @@ def eventos(db: Session, dias: int, username: Optional[str] = None, categoria: O
     return {"total": total, "eventos": filas[skip:]}
 
 
-def por_persona(db: Session, dias: int) -> List[Dict[str, Any]]:
-    """Una fila por cuenta: ingresos, acciones y resultados de sus ejecuciones en el periodo."""
+PAUSA_VISITA = timedelta(minutes=30)
+
+
+def _uso_por_cuenta(db: Session, desde: datetime, desfase_min: int) -> Dict[str, Tuple[int, int]]:
+    """
+    Por cuenta: (días con pruebas, visitas), calculado desde el historial. Una visita agrupa las pruebas separadas por
+    30 minutos como máximo. `desfase_min` es el del navegador (UTC menos hora local) para contar días locales.
+    """
+    q = (db.query(ExecutionHistory.executed_by, ExecutionHistory.executed_at)
+         .filter(ExecutionHistory.executed_at >= desde).order_by(ExecutionHistory.executed_at))
+    dias: Dict[str, set] = {}
+    visitas: Dict[str, int] = {}
+    anterior: Dict[str, datetime] = {}
+    for nombre, cuando in q:
+        nombre = nombre or SIN_USUARIO
+        cuando = cuando.replace(tzinfo=None)
+        dias.setdefault(nombre, set()).add((cuando - timedelta(minutes=desfase_min)).date())
+        if nombre not in anterior or cuando - anterior[nombre] > PAUSA_VISITA:
+            visitas[nombre] = visitas.get(nombre, 0) + 1
+        anterior[nombre] = cuando
+    return {nombre: (len(dias[nombre]), visitas[nombre]) for nombre in dias}
+
+
+def por_persona(db: Session, dias: int, desfase_min: int = 0) -> List[Dict[str, Any]]:
+    """Una fila por cuenta: ingresos, acciones, días de uso, visitas y resultados de sus ejecuciones en el periodo."""
     desde = _desde(dias)
     personas: Dict[str, Dict[str, Any]] = {}
 
     def persona(nombre: str) -> Dict[str, Any]:
         return personas.setdefault(nombre, {
             "usuario": nombre, "nombre": None, "rol": None, "ultimo_ingreso": None, "ultima_actividad": None,
-            "ingresos": 0, "salidas": 0, "acciones": 0, "ejecuciones": 0, "pass": 0, "fail": 0, "error": 0,
+            "ingresos": 0, "salidas": 0, "acciones": 0, "dias_uso": 0, "visitas": 0, "ejecuciones": 0, "pass": 0, "fail": 0, "error": 0,
         })
 
     for u in db.query(User).all():
@@ -212,10 +235,14 @@ def por_persona(db: Session, dias: int) -> List[Dict[str, Any]]:
         if clave in ("pass", "fail", "error"):
             fila[clave] += n
 
+    for nombre, (dias_uso, visitas) in _uso_por_cuenta(db, desde, desfase_min).items():
+        fila = persona(nombre)
+        fila["dias_uso"], fila["visitas"] = dias_uso, visitas
+
     return sorted(personas.values(), key=lambda p: (-p["ejecuciones"], -p["ingresos"], p["usuario"]))
 
 
-def resumen(db: Session, dias: int) -> Dict[str, Any]:
+def resumen(db: Session, dias: int, desfase_min: int = 0) -> Dict[str, Any]:
     q = db.query(ActivityLog).filter(ActivityLog.created_at >= _desde(dias))
     ingresos = q.filter(ActivityLog.path == "/api/login")
     primera = db.query(func.min(ActivityLog.created_at)).scalar()
@@ -228,7 +255,7 @@ def resumen(db: Session, dias: int) -> Dict[str, Any]:
         "acciones": q.filter(ActivityLog.category != "sesion", ActivityLog.status_code < 400).count(),
         "ejecuciones": _consulta_historial(db, dias, None).count(),
         "categorias": CATEGORIAS,
-        "personas": por_persona(db, dias),
+        "personas": por_persona(db, dias, desfase_min),
     }
 
 
