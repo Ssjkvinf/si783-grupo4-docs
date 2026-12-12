@@ -24,20 +24,22 @@ function tarjeta(titulo, numero, clase) {
 }
 
 async function cargarResumen() {
-    const r = await fetchAPI(`/activity/summary?days=${valor('act-dias')}`);
+    const r = await fetchAPI(`/activity/summary?days=${valor('act-dias')}&tz=${new Date().getTimezoneOffset()}`);
+    const corto = r.registro_desde ? ` <span class="text-nowrap">(desde ${new Date(r.registro_desde).toLocaleDateString()})</span>` : '';
     document.getElementById('act-tarjetas').innerHTML =
-        tarjeta('Ingresos', r.ingresos, 'primary') + tarjeta('Salidas', r.salidas, 'secondary') +
-        tarjeta('Acciones realizadas', r.acciones, 'success') + tarjeta('Pruebas ejecutadas', r.ejecuciones, 'info') + tarjeta('Ingresos rechazados', r.ingresos_rechazados, 'warning');
+        tarjeta('Ingresos' + corto, r.ingresos, 'primary') + tarjeta('Salidas' + corto, r.salidas, 'secondary') +
+        tarjeta('Acciones realizadas' + corto, r.acciones, 'success') + tarjeta('Pruebas ejecutadas', r.ejecuciones, 'info') + tarjeta('Ingresos rechazados', r.ingresos_rechazados, 'warning');
     document.getElementById('act-desde').textContent = r.registro_desde
         ? `Las pruebas ejecutadas salen del historial, con su fecha original. Ingresos, salidas y demás acciones se registran desde ${fecha(r.registro_desde)}.`
         : 'Todavía no hay movimientos registrados.';
 
     document.getElementById('act-personas').innerHTML = r.personas.map(p => `
         <tr><td><b>${escapeHTML(p.nombre || p.usuario)}</b><div class="small text-muted">@${escapeHTML(p.usuario)}</div></td>
-            <td class="small">${fecha(p.ultimo_ingreso)}</td><td>${p.ingresos}</td><td>${p.salidas}</td><td>${p.acciones}</td><td>${p.ejecuciones}</td>
+            <td class="small">${fecha(p.ultimo_ingreso)}</td><td>${p.dias_uso}</td><td>${p.visitas}</td><td>${p.ejecuciones}</td>
             <td class="text-nowrap"><span class="badge badge-suave-ok">${p.pass} PASS</span> <span class="badge badge-suave-warn">${p.fail} FAIL</span>
-                <span class="badge badge-suave-gris">${p.error} ERROR</span></td></tr>`).join('')
-        || '<tr><td colspan="7" class="text-center text-muted py-3">Sin datos.</td></tr>';
+                <span class="badge badge-suave-gris">${p.error} ERROR</span></td>
+            <td>${p.ingresos}</td><td>${p.salidas}</td><td>${p.acciones}</td></tr>`).join('')
+        || '<tr><td colspan="9" class="text-center text-muted py-3">Sin datos.</td></tr>';
 
     const lista = document.getElementById('act-usuario');
     const elegido = lista.value;
