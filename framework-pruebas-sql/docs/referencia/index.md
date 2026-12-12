@@ -7,6 +7,7 @@ Clases, métodos y propiedades generados con *mkdocstrings* a partir de los docs
 
 | Módulo | Descripción |
 | --- | --- |
+| [`app.api.activity`](api_activity.md) | Actividad y registros (solo ADMIN): quién ingresó, quién salió, qué hizo y con qué resultado. |
 | [`app.api.analysis`](api_analysis.md) | Analizar una tabla: perfila una tabla de la base objetivo con una conexión guardada y propone reglas; después guarda las elegidas |
 | [`app.api.connections`](api_connections.md) | Endpoints REST para la gestión de Perfiles de Conexión Oracle (sin persistencia de contraseñas). |
 | [`app.api.demo`](api_demo.md) | Escenario de demostración: crea los casos y suites de ejemplo en un proyecto y, si se pide, los ejecuta de principio a fin. |
@@ -26,6 +27,7 @@ Clases, métodos y propiedades generados con *mkdocstrings* a partir de los docs
 | [`app.engine.executor`](engine_executor.md) | Módulo de ejecución SQL para el Framework de Pruebas. |
 | [`app.engine.validator`](engine_validator.md) | Módulo de validación para el Framework de Pruebas. |
 | [`app.main`](main.md) |  |
+| [`app.models.activity`](models_activity.md) | Registro de actividad: quién ingresó, quién salió y qué hizo cada cuenta. |
 | [`app.models.connection`](models_connection.md) | Modelo de base de datos para Perfiles de Conexión Oracle (sin columna de contraseña). |
 | [`app.models.history`](models_history.md) | Modelo de base de datos para registrar la trazabilidad completa de las ejecuciones. |
 | [`app.models.project`](models_project.md) | Modelo de base de datos para Proyectos. |
@@ -38,6 +40,7 @@ Clases, métodos y propiedades generados con *mkdocstrings* a partir de los docs
 | [`app.security.auth`](security_auth.md) | Seguridad del acceso: contraseñas, sesiones y límites de intentos. |
 | [`app.security.sql_policy`](security_sql_policy.md) | Módulo de políticas SQL para el Framework de Pruebas. |
 | [`app.security.target_policy`](security_target_policy.md) | Política de destinos para las conexiones Oracle de la aplicación. |
+| [`app.services.activity_service`](services_activity_service.md) | Registro de actividad: traduce cada petición que cambia algo a una frase entendible, la guarda y la resume para el ADMIN. |
 | [`app.services.analisis_tabla`](services_analisis_tabla.md) | Analizar una tabla: lee la estructura de una tabla Oracle y cómo están hoy sus datos, y propone reglas de calidad listas para |
 | [`app.services.comparacion`](services_comparacion.md) | Comparar con la ejecución anterior: para cada caso, qué resultado tuvo la vez anterior y si ahora empeoró («nuevo fallo») o se |
 | [`app.services.demo_scenario`](services_demo_scenario.md) | Escenario de demostración: reglas de calidad de datos sobre la tabla FRAMEWORK_TEST_ITEMS. |

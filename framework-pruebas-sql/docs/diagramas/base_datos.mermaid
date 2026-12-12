@@ -1,6 +1,17 @@
 %% GENERADO por scripts/docs/gen_docs.py. No editar a mano.
 %% Base INTERNA (SQLite): metadatos e historial. No incluye la base Oracle objetivo.
 erDiagram
+    activity_log {
+        INTEGER id PK
+        DATETIME created_at
+        VARCHAR username
+        VARCHAR category
+        VARCHAR action
+        VARCHAR method
+        VARCHAR path
+        INTEGER status_code
+        INTEGER duration_ms
+    }
     projects {
         INTEGER id PK
         VARCHAR name

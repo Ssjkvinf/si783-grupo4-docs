@@ -14,6 +14,22 @@ Este diccionario se genera desde los modelos SQLAlchemy (`app/models/*.py`) y el
 
 Las fechas `created_at/updated_at` de `test_cases` y `test_suites` se guardan en UTC **sin** zona horaria; las demás tablas usan UTC con zona horaria. Es una inconsistencia real del código, no un error de este documento.
 
+### `activity_log`
+
+Registro de actividad que ve el ADMIN: ingresos, salidas y acciones de cada cuenta. No guarda contraseñas, IP ni SQL.
+
+| Columna | Tipo | Nulo | Clave | Por defecto (en la aplicación) | Índice | Descripción |
+| --- | --- | --- | --- | --- | --- | --- |
+| `id` | INTEGER | no | PK |  |  | Identificador de la línea de actividad. |
+| `created_at` | DATETIME | no |  | (función de la aplicación: fecha y hora actual UTC) | sí | Fecha y hora del movimiento (UTC, con zona horaria). |
+| `username` | VARCHAR(50) | sí |  |  | sí | Cuenta que hizo el movimiento. Vacío si no corresponde a ninguna cuenta existente. |
+| `category` | VARCHAR(20) | no |  |  | sí | Tipo: sesion, ejecucion, cambio, cuenta o descarga. |
+| `action` | VARCHAR(160) | no |  |  |  | Frase que describe lo que se hizo (p. ej. «Ejecutó la suite n.º 3»). |
+| `method` | VARCHAR(8) | no |  |  |  | Método HTTP de la petición. |
+| `path` | VARCHAR(200) | no |  |  |  | Ruta de la API usada. |
+| `status_code` | INTEGER | no |  |  |  | Código HTTP de la respuesta: menor que 400 significa que se aceptó. |
+| `duration_ms` | INTEGER | sí |  |  |  | Duración de la petición en milisegundos (vacío en ingresos y solicitudes de cuenta). |
+
 ### `projects`
 
 Proyecto: agrupa perfiles de conexión, casos, suites e historial. Es el filtro principal de la interfaz.

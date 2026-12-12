@@ -1,0 +1,83 @@
+import { API_URL, fetchAPI, handleAPIError } from '../core/api.js';
+import { escapeHTML } from '../core/utilidades.js';
+
+// Sección «Actividad y registros» (solo ADMIN): quién ingresó, quién salió y qué hizo cada cuenta.
+
+const PAGINA = 50;
+let desplazamiento = 0;
+let preparado = false;
+
+const valor = (id) => document.getElementById(id).value;
+const fecha = (texto) => (texto ? new Date(texto).toLocaleString() : '—');
+
+function filtros() {
+    const p = new URLSearchParams({ days: valor('act-dias') });
+    if (valor('act-usuario')) p.set('username', valor('act-usuario'));
+    if (valor('act-tipo')) p.set('category', valor('act-tipo'));
+    return p;
+}
+
+function tarjeta(titulo, numero, clase) {
+    return `<div class="col-6 col-lg-3"><div class="card h-100 border-start border-4 border-${clase}"><div class="card-body py-3">
+        <div class="small text-muted">${titulo}</div><div class="fs-3 fw-bold">${numero}</div></div></div></div>`;
+}
+
+async function cargarResumen() {
+    const r = await fetchAPI(`/activity/summary?days=${valor('act-dias')}`);
+    document.getElementById('act-tarjetas').innerHTML =
+        tarjeta('Ingresos', r.ingresos, 'primary') + tarjeta('Salidas', r.salidas, 'secondary') +
+        tarjeta('Acciones realizadas', r.acciones, 'success') + tarjeta('Ingresos rechazados', r.ingresos_rechazados, 'warning');
+    document.getElementById('act-desde').textContent = r.registro_desde
+        ? `Ingresos, salidas y acciones se registran desde ${fecha(r.registro_desde)}. Las ejecuciones vienen del historial.`
+        : 'Todavía no hay movimientos registrados.';
+
+    document.getElementById('act-personas').innerHTML = r.personas.map(p => `
+        <tr><td><b>${escapeHTML(p.nombre || p.usuario)}</b><div class="small text-muted">@${escapeHTML(p.usuario)}</div></td>
+            <td class="small">${fecha(p.ultimo_ingreso)}</td><td>${p.ingresos}</td><td>${p.salidas}</td><td>${p.acciones}</td><td>${p.ejecuciones}</td>
+            <td class="text-nowrap"><span class="badge badge-suave-ok">${p.pass} PASS</span> <span class="badge badge-suave-warn">${p.fail} FAIL</span>
+                <span class="badge badge-suave-gris">${p.error} ERROR</span></td></tr>`).join('')
+        || '<tr><td colspan="7" class="text-center text-muted py-3">Sin datos.</td></tr>';
+
+    const lista = document.getElementById('act-usuario');
+    const elegido = lista.value;
+    lista.innerHTML = '<option value="">Todas las cuentas</option>' +
+        r.personas.map(p => `<option value="${escapeHTML(p.usuario)}">${escapeHTML(p.usuario)}</option>`).join('');
+    lista.value = elegido;
+}
+
+async function cargarEventos(anadir) {
+    desplazamiento = anadir ? desplazamiento + PAGINA : 0;
+    const p = filtros();
+    p.set('skip', desplazamiento);
+    p.set('limit', PAGINA);
+    const r = await fetchAPI(`/activity/events?${p}`);
+    const filas = r.eventos.map(e => `
+        <tr><td class="small text-nowrap">${fecha(e.fecha)}</td><td>${e.usuario ? '@' + escapeHTML(e.usuario) : '<span class="text-muted">sin usuario</span>'}</td>
+            <td>${escapeHTML(e.accion)}</td>
+            <td>${e.aceptado ? '<span class="badge badge-suave-ok">Aceptado</span>' : `<span class="badge badge-suave-warn">Rechazado (${e.codigo})</span>`}</td>
+            <td class="small text-muted">${e.duracion_ms === null ? '—' : e.duracion_ms + ' ms'}</td></tr>`).join('');
+    const cuerpo = document.getElementById('act-eventos');
+    if (anadir) cuerpo.insertAdjacentHTML('beforeend', filas);
+    else cuerpo.innerHTML = filas || '<tr><td colspan="5" class="text-center text-muted py-3">No hay movimientos con estos filtros.</td></tr>';
+    const vistos = Math.min(desplazamiento + PAGINA, r.total);
+    document.getElementById('act-contador').textContent = `${vistos} de ${r.total}`;
+    document.getElementById('act-mas').classList.toggle('hidden', vistos >= r.total);
+    document.getElementById('act-csv').href = `${API_URL}/activity/export?${filtros()}`;
+}
+
+async function recargar() {
+    try {
+        await cargarResumen();
+        await cargarEventos(false);
+    } catch (e) { handleAPIError(e); }
+}
+
+export function cargarActividad() {
+    if (!preparado) {
+        preparado = true;
+        ['act-dias', 'act-usuario', 'act-tipo'].forEach(id => document.getElementById(id).addEventListener('change', recargar));
+        document.getElementById('act-actualizar').addEventListener('click', recargar);
+        document.getElementById('act-mas').addEventListener('click', () => cargarEventos(true).catch(handleAPIError));
+    }
+    recargar();
+}

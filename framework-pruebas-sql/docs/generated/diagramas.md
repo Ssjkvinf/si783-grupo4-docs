@@ -10,6 +10,17 @@ Todos se generan desde el código con `scripts/docs/gen_docs.py`. Los diagramas 
 ```mermaid
 %% Base INTERNA (SQLite): metadatos e historial. No incluye la base Oracle objetivo.
 erDiagram
+    activity_log {
+        INTEGER id PK
+        DATETIME created_at
+        VARCHAR username
+        VARCHAR category
+        VARCHAR action
+        VARCHAR method
+        VARCHAR path
+        INTEGER status_code
+        INTEGER duration_ms
+    }
     projects {
         INTEGER id PK
         VARCHAR name
@@ -497,7 +508,7 @@ classDiagram
 ```mermaid
 %% Dependencias entre paquetes, leídas de los import de app/ y alembic/env.py (se omiten FastAPI y, salvo en app.core y alembic, SQLAlchemy por legibilidad).
 flowchart LR
-    nav["Navegador: frontend/ (17 archivos JS)"]
+    nav["Navegador: frontend/ (18 archivos JS)"]
     subgraph APP["Aplicación Python (app/)"]
         app_api["app.api"]
         app_cli["app.cli"]
@@ -532,6 +543,7 @@ flowchart LR
     app_main --> app_core
     app_main --> app_models
     app_main --> app_security
+    app_main --> app_services
     app_models --> app_core
     app_models --> app_security
     app_models --> app_services

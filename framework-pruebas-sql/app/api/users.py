@@ -20,6 +20,7 @@ from app.security.acceso import COOKIE_SESION, asegurar_admin_inicial, requiere_
 from app.security.auth import (MAX_FALLOS_CUENTA, MINUTOS_BLOQUEO, LimiteDeIntentos, crear_token, hash_password,
                                leer_token, limite_por_ip, problemas_de_contrasena, problemas_de_usuario,
                                verify_password)
+from app.services.activity_service import anotar
 from app.services.usage_service import record_event
 
 router = APIRouter()
@@ -113,6 +114,11 @@ def _poner_cookie(response: JSONResponse, user: User) -> None:
     )
 
 
+def _anotar_ingreso(db: Session, username: Optional[str], accion: str, codigo: int) -> None:
+    """Solo se guarda el nombre si la cuenta existe: así una contraseña escrita por error en «usuario» no queda registrada."""
+    anotar(db, username, "sesion", accion, "POST", "/api/login", codigo)
+
+
 def _admins_activos(db: Session) -> int:
     return db.query(User).filter(User.role == "ADMIN", User.active.is_(True)).count()
 
@@ -140,6 +146,7 @@ def login(creds: LoginRequest, request: Request, db: Session = Depends(get_db)):
     user = db.query(User).filter(User.username == creds.username.strip()).first()
     if user and _bloqueado(user):
         log.warning('ingreso rechazado: cuenta bloqueada usuario=%s ip=%s', limpio(creds.username), ip)
+        _anotar_ingreso(db, user.username, "Intento de ingreso con la cuenta bloqueada", 423)
         return JSONResponse(status_code=423, content={
             "detail": f"Cuenta bloqueada temporalmente por intentos fallidos. Intente de nuevo en {MINUTOS_BLOQUEO} minutos."})
 
@@ -152,9 +159,12 @@ def login(creds: LoginRequest, request: Request, db: Session = Depends(get_db)):
                 user.failed_attempts = 0
                 user.locked_until = _ahora() + timedelta(minutes=MINUTOS_BLOQUEO)
             db.commit()
+        _anotar_ingreso(db, user.username if user else None,
+                        "Intento de ingreso con contraseña incorrecta" if user else "Intento de ingreso con un usuario que no existe", 401)
         return JSONResponse(status_code=401, content={"detail": "Usuario o contraseña incorrectos."})
 
     if not user.active:
+        _anotar_ingreso(db, user.username, "Intento de ingreso con una cuenta sin aprobar", 403)
         return JSONResponse(status_code=403, content={"detail": "Su cuenta todavía no fue aprobada por un administrador."})
 
     log.info('ingreso correcto usuario=%s rol=%s ip=%s', user.username, user.role, ip)
@@ -163,6 +173,7 @@ def login(creds: LoginRequest, request: Request, db: Session = Depends(get_db)):
     user.last_login_at = _ahora()
     db.commit()
     db.refresh(user)
+    _anotar_ingreso(db, user.username, "Ingresó al sistema", 200)
 
     response = JSONResponse(content={
         "detail": "Login exitoso",
@@ -203,6 +214,7 @@ def solicitar_cuenta(datos: RegistroRequest, request: Request, db: Session = Dep
                 role="TESTER", active=False))
     db.commit()
     record_event(db, "account_requested", None, "UI")
+    anotar(db, username, "cuenta", "Pidió una cuenta", "POST", "/api/register", 201)
     return {"detail": "Solicitud enviada. Un administrador debe aprobar su cuenta antes de que pueda ingresar."}
 
 

@@ -37,7 +37,7 @@ def test_migracion_de_usuarios_baja_y_sube_conservando_el_historial(tmp_path):
     assert _alembic(db, "upgrade", "head").returncode == 0
     with sqlite3.connect(db) as con:
         con.execute("INSERT INTO execution_history (project_id, status, duration_ms, executed_sql, executed_by) VALUES (1, 'PASS', 1, 'x', 'ana')")
-    assert _alembic(db, "downgrade", "-1").returncode == 0
+    assert _alembic(db, "downgrade", "e7c3a91f5b42").returncode == 0
     assert "users" not in _tablas(db)
     with sqlite3.connect(db) as con:
         assert con.execute("SELECT COUNT(*) FROM execution_history").fetchone()[0] == 1

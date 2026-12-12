@@ -15,6 +15,7 @@ TABLAS = {
     "test_suites": "Suite: agrupación de casos del mismo proyecto que se ejecutan juntos.",
     "suite_test_case": "Tabla de asociación muchos-a-muchos entre suites y casos.",
     "execution_history": "Historial: evidencia de cada ejecución (qué se ejecutó, qué se esperaba, qué se obtuvo, estado y duración).",
+    "activity_log": "Registro de actividad que ve el ADMIN: ingresos, salidas y acciones de cada cuenta. No guarda contraseñas, IP ni SQL.",
     "usage_events": "Eventos de uso que no son ejecuciones (importar o exportar Excel). Alimenta la sección «Otras acciones» del dashboard.",
     "users": "Usuarios de la aplicación con su rol (ADMIN o TESTER). Guarda solo el hash de la contraseña, nunca la contraseña.",
 }
@@ -79,6 +80,16 @@ COLUMNAS = {
     "execution_history.trigger_source": "Origen: UI (módulos Casos/Suites), INICIO (recorrido guiado), CLI o GITHUB_ACTIONS. Vacío en registros anteriores a la Fase 4.",
     "execution_history.run_id": "Identificador de corrida: todas las filas de una misma ejecución de suite o de la CLI lo comparten.",
     "execution_history.executed_by": "Usuario que lanzó la ejecución, o «cli» / «github-actions». Vacío sin control de acceso o en registros anteriores a los usuarios.",
+    # --- activity_log
+    "activity_log.id": "Identificador de la línea de actividad.",
+    "activity_log.created_at": "Fecha y hora del movimiento (UTC, con zona horaria).",
+    "activity_log.username": "Cuenta que hizo el movimiento. Vacío si no corresponde a ninguna cuenta existente.",
+    "activity_log.category": "Tipo: sesion, ejecucion, cambio, cuenta o descarga.",
+    "activity_log.action": "Frase que describe lo que se hizo (p. ej. «Ejecutó la suite n.º 3»).",
+    "activity_log.method": "Método HTTP de la petición.",
+    "activity_log.path": "Ruta de la API usada.",
+    "activity_log.status_code": "Código HTTP de la respuesta: menor que 400 significa que se aceptó.",
+    "activity_log.duration_ms": "Duración de la petición en milisegundos (vacío en ingresos y solicitudes de cuenta).",
     # --- usage_events
     "usage_events.id": "Identificador del evento.",
     "usage_events.event_type": "Tipo de evento (p. ej. importación o exportación de Excel).",

@@ -208,10 +208,11 @@ pytest -v -m oracle_integration
 <!-- GENERADO:inicio resumen -->
 <!-- Bloque generado por scripts/docs/gen_docs.py; no editar a mano. -->
 
-**Versión de la API:** 2.0.0 · **Operaciones HTTP documentadas (OpenAPI):** 53 · **Tablas de la base interna (SQLite):** 8 · **Archivos de prueba:** 41 · **Funciones `test_` (recuento estático; no prueba que pasen):** 409
+**Versión de la API:** 2.0.0 · **Operaciones HTTP documentadas (OpenAPI):** 56 · **Tablas de la base interna (SQLite):** 9 · **Archivos de prueba:** 42 · **Funciones `test_` (recuento estático; no prueba que pasen):** 415
 
 | Grupo de endpoints | Rutas |
 | --- | --- |
+| Actividad y registros | 3 |
 | Analizar una tabla | 2 |
 | Asistente de reglas | 2 |
 | Casos de Prueba | 5 |
@@ -226,7 +227,7 @@ pytest -v -m oracle_integration
 | Uso del producto | 1 |
 | Usuarios y acceso | 10 |
 
-**Tablas de la base interna:** `projects`, `users`, `connection_profiles`, `test_cases`, `test_suites`, `usage_events`, `execution_history`, `suite_test_case` (diccionario en [docs/generated/diccionario-datos.md](docs/generated/diccionario-datos.md)).
+**Tablas de la base interna:** `activity_log`, `projects`, `users`, `connection_profiles`, `test_cases`, `test_suites`, `usage_events`, `execution_history`, `suite_test_case` (diccionario en [docs/generated/diccionario-datos.md](docs/generated/diccionario-datos.md)).
 
 **Subcomandos de la CLI** (`python -m app.cli`): `export-excel`, `history`, `import-excel`, `init-db`, `run`.
 

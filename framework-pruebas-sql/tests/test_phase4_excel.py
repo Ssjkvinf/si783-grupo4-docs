@@ -252,6 +252,7 @@ def test_exportar_resultados_con_colores_filtros_y_resumen():
     estados = {ws.cell(row=i, column=6).value: ws.cell(row=i, column=6).fill.fgColor.rgb for i in range(2, 5)}
     assert estados["PASS"].endswith("C6EFCE") and estados["FAIL"].endswith("FFEB9C") and estados["ERROR"].endswith("FFC7CE")
     assert ws.cell(row=2, column=12).value == "CLI"
+    assert ws.cell(row=1, column=16).value == "Quién" and ws.cell(row=2, column=16).value == "sin usuario"
     resumen = {wb["Resumen"].cell(row=i, column=1).value: wb["Resumen"].cell(row=i, column=2).value for i in range(1, 6)}
     assert resumen["Filas exportadas"] == 3 and (resumen["PASS"], resumen["FAIL"], resumen["ERROR"]) == (1, 1, 1)
 

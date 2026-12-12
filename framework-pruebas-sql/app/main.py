@@ -9,12 +9,14 @@ from fastapi.responses import JSONResponse, RedirectResponse, FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 import time
-from app.core.database import engine, Base, SessionLocal
+from starlette.concurrency import run_in_threadpool
+from app.core.database import engine, Base, SessionLocal, get_db
 from app.core.logs import obtener as obtener_log
-from app.models import project, connection, test_case, suite, history, usage, user
-from app.api import projects, connections, test_cases, suites, executions, demo, usage as api_usage, excel as api_excel, history as api_history, rules as api_rules, users as api_users, analysis as api_analysis
+from app.models import project, connection, test_case, suite, history, usage, user, activity
+from app.api import projects, connections, test_cases, suites, executions, demo, usage as api_usage, excel as api_excel, history as api_history, rules as api_rules, users as api_users, analysis as api_analysis, activity as api_activity
 from app.security.acceso import usuario_actual
 from app.security.auth import configuracion_insegura, leer_token
+from app.services import activity_service
 # La creación del esquema y el Proyecto general se delega a las migraciones de Alembic (alembic upgrade head).
 
 app = FastAPI(
@@ -59,13 +61,33 @@ async def cookie_auth_middleware(request: Request, call_next):
     inicio = time.perf_counter()
     response = await _controlar_acceso(request, call_next)
     if request.url.path.startswith("/api/"):
-        log_http.info("%s %s %s %.0fms", request.method, request.url.path, response.status_code, (time.perf_counter() - inicio) * 1000)
+        ms = (time.perf_counter() - inicio) * 1000
+        log_http.info("%s %s %s %.0fms", request.method, request.url.path, response.status_code, ms)
+        descripcion = activity_service.describir(request.method, request.url.path)
+        if descripcion:
+            await run_in_threadpool(_anotar_actividad, request, descripcion, response.status_code, int(ms))
     for clave, valor in CABECERAS_SEGURIDAD.items():
         response.headers.setdefault(clave, valor)
     # La interfaz se revalida en cada carga (ETag/Last-Modified): tras un despliegue nadie se queda con JavaScript viejo.
     if request.url.path.startswith("/ui") or request.url.path == "/login":
         response.headers.setdefault("Cache-Control", "no-cache")
     return response
+
+
+def _anotar_actividad(request: Request, descripcion, status_code: int, ms: int) -> None:
+    """Guarda en la base interna quién hizo la petición y cómo terminó. Nunca interrumpe la respuesta."""
+    carga = leer_token(request.cookies.get("session_token"))
+    if status_code == 401 and not carga:
+        return  # peticiones anónimas rechazadas (rastreadores): no son actividad de nadie
+    proveedor = request.app.dependency_overrides.get(get_db, get_db)()
+    try:
+        categoria, accion = descripcion
+        activity_service.anotar(next(proveedor), carga.get("u") if carga else None, categoria, accion,
+                                request.method, request.url.path, status_code, ms)
+    except Exception as e:
+        log_http.warning("no se pudo anotar la actividad: %s", type(e).__name__)
+    finally:
+        proveedor.close()
 
 
 async def _controlar_acceso(request: Request, call_next):
@@ -130,6 +152,7 @@ app.include_router(api_usage.router, prefix="/api", tags=["Uso del producto"], d
 app.include_router(api_excel.router, prefix="/api", tags=["Excel"], dependencies=con_sesion)
 app.include_router(api_rules.router, prefix="/api", tags=["Asistente de reglas"], dependencies=con_sesion)
 app.include_router(api_analysis.router, prefix="/api", tags=["Analizar una tabla"], dependencies=con_sesion)
+app.include_router(api_activity.router, prefix="/api", tags=["Actividad y registros"], dependencies=con_sesion)
 
 # Montar frontend en /ui/
 frontend_path = os.path.join(os.path.dirname(__file__), "..", "frontend")

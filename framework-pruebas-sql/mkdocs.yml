@@ -63,6 +63,7 @@ nav:
       - Protocolo de usabilidad: protocolo-usabilidad.md
   - Referencia del código:
       - Índice: referencia/index.md
+      - app.api.activity: referencia/api_activity.md
       - app.api.analysis: referencia/api_analysis.md
       - app.api.connections: referencia/api_connections.md
       - app.api.demo: referencia/api_demo.md
@@ -82,6 +83,7 @@ nav:
       - app.engine.executor: referencia/engine_executor.md
       - app.engine.validator: referencia/engine_validator.md
       - app.main: referencia/main.md
+      - app.models.activity: referencia/models_activity.md
       - app.models.connection: referencia/models_connection.md
       - app.models.history: referencia/models_history.md
       - app.models.project: referencia/models_project.md
@@ -94,6 +96,7 @@ nav:
       - app.security.auth: referencia/security_auth.md
       - app.security.sql_policy: referencia/security_sql_policy.md
       - app.security.target_policy: referencia/security_target_policy.md
+      - app.services.activity_service: referencia/services_activity_service.md
       - app.services.analisis_tabla: referencia/services_analisis_tabla.md
       - app.services.comparacion: referencia/services_comparacion.md
       - app.services.demo_scenario: referencia/services_demo_scenario.md

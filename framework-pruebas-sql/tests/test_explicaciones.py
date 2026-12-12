@@ -5,7 +5,7 @@ import re
 from pathlib import Path
 
 NAV = Path(__file__).resolve().parents[1] / "frontend" / "js" / "modulos" / "navegacion.js"
-SECCIONES = {"inicio", "analisis", "historial", "dashboard", "proyectos", "conexiones", "casos", "suites", "usuarios"}
+SECCIONES = {"inicio", "analisis", "historial", "dashboard", "proyectos", "conexiones", "casos", "suites", "usuarios", "actividad"}
 
 
 def test_todas_las_pantallas_tienen_explicacion_y_se_puede_cerrar():

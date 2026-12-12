@@ -8,6 +8,7 @@ import { cargarInicio } from './inicio.js';
 import { cargarUso } from './uso.js';
 import { cargarUsuarios } from './usuarios.js';
 import { cargarAnalisis } from './analisis.js';
+import { cargarActividad } from './actividad.js';
 
 export function setupSidebarLinks() {
     const linksHtml = `
@@ -23,6 +24,7 @@ export function setupSidebarLinks() {
         <a class="nav-link-custom" data-section="ayuda"><i class="bi bi-question-circle me-2"></i> Ayuda</a>
         <div class="nav-section-label solo-admin">Administración</div>
         <a class="nav-link-custom solo-admin" data-section="usuarios"><i class="bi bi-people me-2"></i> Usuarios y permisos</a>
+        <a class="nav-link-custom solo-admin" data-section="actividad"><i class="bi bi-activity me-2"></i> Actividad y registros</a>
     `;
     document.querySelectorAll(".sidebar-links-container").forEach(c => {
         const header = c.querySelector('h5');
@@ -52,6 +54,7 @@ const EXPLICACIONES = {
     conexiones: 'Una conexión le dice a la aplicación a qué base de datos Oracle conectarse (dirección, servicio y usuario). La contraseña no se guarda: se pide cada vez. Usa «Probar» para confirmar que conecta.',
     casos: 'Un caso es una comprobación guardada para repetirla cuando quieras: una consulta más lo que esperas que salga. También puedes cargar muchos de golpe desde un Excel (con «Plantilla» ves el formato).',
     suites: 'Una suite es un grupo de casos que se ejecutan juntos con un clic. Al terminar ves cuántos pasaron, cuántos fallaron y qué cambió respecto a la vez anterior.',
+    actividad: 'Aquí el administrador ve quién ingresó, quién salió y qué hizo cada cuenta, con la fecha y si la aplicación lo aceptó. No se guardan contraseñas ni el SQL.',
     usuarios: 'Desde aquí el administrador crea cuentas y elige qué puede hacer cada persona: Administrador (todo) o Tester (ejecutar comprobaciones y consultar resultados).',
 };
 
@@ -89,7 +92,7 @@ export function mostrarSeccion(section) {
     const titleMap = {
         'inicio': 'Inicio', 'dashboard': 'Uso del producto y resultados', 'proyectos': 'Gestión de Proyectos', 'conexiones': 'Conexiones Oracle',
         'casos': 'Casos de Prueba', 'suites': 'Suites de Pruebas', 'historial': 'Historial de Ejecuciones', 'ayuda': 'Guía de Uso',
-        'usuarios': 'Usuarios y permisos', 'analisis': 'Analizar una tabla'
+        'usuarios': 'Usuarios y permisos', 'analisis': 'Analizar una tabla', 'actividad': 'Actividad y registros'
     };
     const subtitleMap = {
         'inicio': 'Compruebe consultas SQL y conserve la evidencia', 'dashboard': 'Cuánto y cómo se usa la aplicación, con datos reales',
@@ -97,6 +100,7 @@ export function mostrarSeccion(section) {
         'casos': 'Comprobaciones guardadas para repetir cuando quiera', 'suites': 'Grupos de casos que se ejecutan juntos con un clic',
         'historial': 'Cada ejecución con lo esperado, lo obtenido y quién la lanzó', 'ayuda': 'Cómo empezar y qué protege la aplicación',
         'usuarios': 'Apruebe solicitudes, asigne roles y proteja las cuentas',
+        'actividad': 'Quién ingresó, quién salió y qué hizo cada cuenta',
         'analisis': 'Reglas de calidad propuestas a partir de sus datos'
     };
     mostrarExplicacion(section);
@@ -130,4 +134,5 @@ export function mostrarSeccion(section) {
     else if (section === 'dashboard') cargarUso();
     else if (section === 'usuarios') cargarUsuarios();
     else if (section === 'analisis') cargarAnalisis();
+    else if (section === 'actividad') cargarActividad();
 }
