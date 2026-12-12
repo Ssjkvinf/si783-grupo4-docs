@@ -10,7 +10,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from sqlalchemy import and_, func, or_
 from sqlalchemy.orm import Session, joinedload
 
-from app.core.logs import obtener
+from app.core.logs import obtener, ultimas_lineas
 from app.models.activity import ActivityLog
 from app.models.history import ExecutionHistory
 from app.models.user import User
@@ -257,6 +257,27 @@ def resumen(db: Session, dias: int, desfase_min: int = 0) -> Dict[str, Any]:
         "categorias": CATEGORIAS,
         "personas": por_persona(db, dias, desfase_min),
     }
+
+
+_IP = re.compile(r"\bip=\S+")
+_TECLEADO = re.compile(r"((?:ingreso fallido|cuenta bloqueada) usuario=)(.*?)(?= ip=)")
+
+
+def log_servidor(db: Session, limite: int = 200) -> List[str]:
+    """
+    Últimas líneas del log técnico, de la más reciente a la más antigua. No muestra direcciones IP ni lo que alguien
+    escribió como usuario si esa cuenta no existe (podría ser una contraseña puesta en la casilla equivocada).
+    """
+    cuentas = {nombre for (nombre,) in db.query(User.username)}
+    lineas: List[str] = []
+    for linea in reversed(ultimas_lineas()):
+        if "/api/activity/" in linea:  # las consultas de esta misma pantalla no aportan
+            continue
+        linea = _TECLEADO.sub(lambda m: m.group(1) + (m.group(2) if m.group(2) in cuentas else "(no existe)"), linea)
+        lineas.append(_IP.sub("ip=(oculta)", linea))
+        if len(lineas) >= limite:
+            break
+    return lineas
 
 
 def csv_eventos(db: Session, dias: int, username: Optional[str] = None, categoria: Optional[str] = None) -> str:

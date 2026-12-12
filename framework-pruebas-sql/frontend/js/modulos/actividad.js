@@ -7,6 +7,25 @@ const PAGINA = 50;
 const RESULTADO = { PASS: 'ok', FAIL: 'warn', ERROR: 'gris' };
 let desplazamiento = 0;
 let preparado = false;
+let lineasLog = [];
+
+// El servidor escribe la hora en UTC («2026-12-12T14:50:55+0000 …»): se muestra en la hora de esta computadora.
+const horaLocal = (linea) => linea.replace(/^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)([+-]\d\d)(\d\d)/,
+    (_, f, h, m) => new Date(`${f}${h}:${m}`).toLocaleString());
+
+async function cargarLog() {
+    const r = await fetchAPI('/activity/logs?limit=200');
+    lineasLog = r.lineas.map(horaLocal);
+    document.getElementById('act-log').textContent = lineasLog.join('\n') || 'Todavía no hay líneas.';
+}
+
+function descargarLog() {
+    const enlace = document.createElement('a');
+    enlace.href = URL.createObjectURL(new Blob([lineasLog.join('\r\n')], { type: 'text/plain;charset=utf-8' }));
+    enlace.download = 'log-servidor.txt';
+    enlace.click();
+    URL.revokeObjectURL(enlace.href);
+}
 
 const valor = (id) => document.getElementById(id).value;
 const fecha = (texto) => (texto ? new Date(texto).toLocaleString() : '—');
@@ -82,6 +101,7 @@ async function recargar() {
     try {
         await cargarResumen();
         await cargarEventos(false);
+        await cargarLog();
     } catch (e) { handleAPIError(e); }
 }
 
@@ -90,6 +110,8 @@ export function cargarActividad() {
         preparado = true;
         ['act-dias', 'act-usuario', 'act-tipo'].forEach(id => document.getElementById(id).addEventListener('change', recargar));
         document.getElementById('act-actualizar').addEventListener('click', recargar);
+        document.getElementById('act-log-actualizar').addEventListener('click', () => cargarLog().catch(handleAPIError));
+        document.getElementById('act-log-descargar').addEventListener('click', descargarLog);
         document.getElementById('act-mas').addEventListener('click', () => cargarEventos(true).catch(handleAPIError));
     }
     recargar();

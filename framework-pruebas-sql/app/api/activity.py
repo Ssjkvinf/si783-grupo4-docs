@@ -35,6 +35,12 @@ def eventos_de_actividad(
     return activity_service.eventos(db, days, username, category, skip, limit)
 
 
+@router.get("/activity/logs")
+def log_del_servidor(limit: int = Query(200, ge=1, le=500), db: Session = Depends(get_db)):
+    """Últimas líneas del log técnico del servidor, sin direcciones IP."""
+    return {"lineas": activity_service.log_servidor(db, limit)}
+
+
 @router.get("/activity/export")
 def exportar_actividad(
     days: int = Query(30, ge=1, le=365),
