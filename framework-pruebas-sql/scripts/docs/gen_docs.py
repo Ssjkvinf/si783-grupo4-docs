@@ -75,7 +75,7 @@ def safe_id(s: str) -> str:
 # ----------------------------------------------------------------------------------------------- modelos ORM
 def load_metadata():
     from app.core.database import Base
-    from app.models import project, connection, test_case, suite, history, usage, user  # noqa: F401
+    from app.models import project, connection, test_case, suite, history, usage, user, activity  # noqa: F401
     return Base
 
 

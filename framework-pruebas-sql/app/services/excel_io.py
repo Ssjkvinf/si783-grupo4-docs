@@ -197,15 +197,15 @@ def export_results(db: Session, project_id: Optional[int] = None, suite_id: Opti
     ws = wb.active
     ws.title = "Resultados"
     headers = ["ID", "Fecha (UTC)", "Proyecto", "Caso", "Suite", "Estado", "Validación", "Esperado", "Obtenido", "Filas",
-               "Duración (ms)", "Origen", "Rollback aplicado", "Error", "Corrida"]
-    _style_header(ws, headers, [8, 20, 22, 36, 30, 10, 14, 14, 40, 8, 13, 16, 12, 40, 38])
+               "Duración (ms)", "Origen", "Rollback aplicado", "Error", "Corrida", "Quién"]
+    _style_header(ws, headers, [8, 20, 22, 36, 30, 10, 14, 14, 40, 8, 13, 16, 12, 40, 38, 18])
     for r, h in enumerate(rows, start=2):
         fecha = h.executed_at.astimezone(timezone.utc).replace(tzinfo=None) if h.executed_at and h.executed_at.tzinfo else h.executed_at
         valores = [h.id, fecha.strftime("%Y-%m-%d %H:%M:%S") if fecha else "", projects.get(h.project_id, ""),
                    cases.get(h.test_case_id, "Prueba rápida") if h.test_case_id else "Prueba rápida",
                    suites.get(h.suite_id, "") if h.suite_id else "", h.status, h.validation_type or "", h.expected_result or "",
                    h.actual_result or "", h.rowcount, h.duration_ms, h.trigger_source or "sin registrar",
-                   "sí" if h.rollback_applied else "no", h.error_message or "", h.run_id or ""]
+                   "sí" if h.rollback_applied else "no", h.error_message or "", h.run_id or "", h.executed_by or "sin usuario"]
         for c, v in enumerate(valores, start=1):
             cell = _put(ws, r, c, v)
             if c == 6 and v in STATUS_FILL:

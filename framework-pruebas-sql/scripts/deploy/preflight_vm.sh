@@ -173,7 +173,7 @@ titulo "Base interna (solo lectura)"
 ver="$(docker exec "$API_CONTAINER" python -c "import sqlite3;c=sqlite3.connect('file:/data/framework_interno.db?mode=ro',uri=True);print(c.execute('select version_num from alembic_version').fetchone()[0])" 2>/dev/null)"
 if [ -n "$ver" ]; then
     echo "Versión de Alembic: $ver"
-    [ "$ver" = "a4b8c2d9e1f0" ] || echo "La versión nueva aplicará migraciones al arrancar (usuarios y «ejecutado por»): haga una copia antes."
+    [ "$ver" = "b7d3e9a1c4f2" ] || echo "La versión nueva aplicará migraciones al arrancar: haga una copia antes."
 else
     echo "Versión de Alembic: no disponible"
 fi

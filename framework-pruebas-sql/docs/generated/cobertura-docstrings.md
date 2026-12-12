@@ -7,6 +7,7 @@ Cuenta lo que existe en cada módulo y cuánto tiene docstring. **Documentada** 
 
 | Módulo | Docstring del módulo | Clases (doc/total) | Funciones (doc/total) | Métodos (doc/total) | Propiedades con docstring (doc/total) | Propiedades en diccionario | Propiedades sin describir |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| `app.api.activity` | sí | 0/0 | 3/3 | 0/0 | 0/0 | 0 | 0 |
 | `app.api.analysis` | sí | 0/3 | 2/2 | 0/0 | 0/12 | 0 | 12 |
 | `app.api.connections` | sí | 0/0 | 6/6 | 0/0 | 0/0 | 0 | 0 |
 | `app.api.demo` | sí | 0/2 | 2/2 | 0/0 | 0/5 | 0 | 5 |
@@ -26,6 +27,7 @@ Cuenta lo que existe en cada módulo y cuánto tiene docstring. **Documentada** 
 | `app.engine.executor` | sí | 1/1 | 0/0 | 3/3 | 0/6 | 0 | 6 |
 | `app.engine.validator` | sí | 5/5 | 2/2 | 3/6 | 0/0 | 0 | 0 |
 | `app.main` | **no** | 0/0 | 1/4 | 0/0 | 0/0 | 0 | 0 |
+| `app.models.activity` | sí | 0/1 | 0/1 | 0/0 | 0/9 | 9 | 0 |
 | `app.models.connection` | sí | 0/1 | 0/1 | 0/0 | 0/13 | 11 | 2 |
 | `app.models.history` | sí | 0/1 | 0/1 | 0/3 | 0/24 | 20 | 4 |
 | `app.models.project` | sí | 0/1 | 0/1 | 0/0 | 0/9 | 5 | 4 |
@@ -38,6 +40,7 @@ Cuenta lo que existe en cada módulo y cuánto tiene docstring. **Documentada** 
 | `app.security.auth` | sí | 1/1 | 6/7 | 0/3 | 0/0 | 0 | 0 |
 | `app.security.sql_policy` | sí | 0/0 | 1/1 | 0/0 | 0/0 | 0 | 0 |
 | `app.security.target_policy` | sí | 0/0 | 2/3 | 0/0 | 0/0 | 0 | 0 |
+| `app.services.activity_service` | sí | 0/0 | 4/6 | 0/0 | 0/0 | 0 | 0 |
 | `app.services.analisis_tabla` | sí | 1/1 | 3/4 | 0/0 | 0/0 | 0 | 0 |
 | `app.services.comparacion` | sí | 0/0 | 2/3 | 0/0 | 0/0 | 0 | 0 |
 | `app.services.demo_scenario` | sí | 0/0 | 1/1 | 0/0 | 0/0 | 0 | 0 |
@@ -48,7 +51,7 @@ Cuenta lo que existe en cada módulo y cuánto tiene docstring. **Documentada** 
 | `app.services.rule_templates` | sí | 1/1 | 2/2 | 0/0 | 0/0 | 0 | 0 |
 | `app.services.usage_service` | sí | 0/0 | 1/2 | 0/0 | 0/0 | 0 | 0 |
 | `app.services.validacion_auto` | sí | 0/0 | 2/2 | 0/0 | 0/0 | 0 | 0 |
-| **Total** | 38/41 | 14/57 | 89/124 | 8/39 | 0/295 | 68 | 227 |
+| **Total** | 41/44 | 14/58 | 96/134 | 8/39 | 0/304 | 77 | 227 |
 
 ## Vacíos (sin docstring)
 
@@ -60,7 +63,7 @@ Cuenta lo que existe en cada módulo y cuánto tiene docstring. **Documentada** 
 | `app.main` | `app.main` | 1 |
 | `app.models.schemas` | `app.models.schemas` | 1 |
 
-### Clases sin documentar (43)
+### Clases sin documentar (44)
 
 | Módulo | Nombre | Línea |
 | --- | --- | --- |
@@ -70,14 +73,15 @@ Cuenta lo que existe en cada módulo y cuánto tiene docstring. **Documentada** 
 | `app.api.demo` | `DemoScenarioRequest` | 24 |
 | `app.api.demo` | `GuidedDemoRequest` | 29 |
 | `app.api.rules` | `RuleBuildRequest` | 14 |
-| `app.api.users` | `LoginRequest` | 33 |
-| `app.api.users` | `RegistroRequest` | 38 |
-| `app.api.users` | `CambioContrasenaRequest` | 44 |
-| `app.api.users` | `UsuarioCrear` | 49 |
-| `app.api.users` | `UsuarioActualizar` | 56 |
-| `app.api.users` | `RestablecerRequest` | 62 |
-| `app.api.users` | `UsuarioResponse` | 66 |
+| `app.api.users` | `LoginRequest` | 34 |
+| `app.api.users` | `RegistroRequest` | 39 |
+| `app.api.users` | `CambioContrasenaRequest` | 45 |
+| `app.api.users` | `UsuarioCrear` | 50 |
+| `app.api.users` | `UsuarioActualizar` | 57 |
+| `app.api.users` | `RestablecerRequest` | 63 |
+| `app.api.users` | `UsuarioResponse` | 67 |
 | `app.core.cache` | `TTLCache` | 20 |
+| `app.models.activity` | `ActivityLog` | 18 |
 | `app.models.connection` | `ConnectionProfile` | 12 |
 | `app.models.history` | `ExecutionHistory` | 12 |
 | `app.models.project` | `Project` | 12 |
@@ -108,7 +112,7 @@ Cuenta lo que existe en cada módulo y cuánto tiene docstring. **Documentada** 
 | `app.models.usage` | `UsageEvent` | 15 |
 | `app.models.user` | `User` | 20 |
 
-### Funciones sin documentar (35)
+### Funciones sin documentar (38)
 
 | Módulo | Nombre | Línea |
 | --- | --- | --- |
@@ -125,9 +129,10 @@ Cuenta lo que existe en cada módulo y cuánto tiene docstring. **Documentada** 
 | `app.core.database` | `set_sqlite_pragma` | 16 |
 | `app.core.database` | `get_db` | 29 |
 | `app.core.logs` | `configurar_logs` | 15 |
-| `app.main` | `get_login_page` | 106 |
-| `app.main` | `health_check` | 114 |
-| `app.main` | `read_root` | 140 |
+| `app.main` | `get_login_page` | 128 |
+| `app.main` | `health_check` | 136 |
+| `app.main` | `read_root` | 163 |
+| `app.models.activity` | `get_utc_now` | 14 |
 | `app.models.connection` | `get_utc_now` | 9 |
 | `app.models.history` | `get_utc_now` | 9 |
 | `app.models.project` | `get_utc_now` | 9 |
@@ -139,6 +144,8 @@ Cuenta lo que existe en cada módulo y cuánto tiene docstring. **Documentada** 
 | `app.security.acceso` | `requiere_admin` | 51 |
 | `app.security.auth` | `problemas_de_usuario` | 84 |
 | `app.security.target_policy` | `allowed_hosts` | 20 |
+| `app.services.activity_service` | `eventos` | 121 |
+| `app.services.activity_service` | `resumen` | 167 |
 | `app.services.analisis_tabla` | `nombre_de_caso` | 140 |
 | `app.services.comparacion` | `clasificar` | 32 |
 | `app.services.excel_io` | `build_template` | 99 |

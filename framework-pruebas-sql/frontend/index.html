@@ -517,6 +517,46 @@
                     </div>
                 </div>
 
+                <!-- SECCIÓN: ACTIVIDAD Y REGISTROS (solo ADMIN) -->
+                <div id="section-actividad" class="section-container hidden">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="row g-2 align-items-end">
+                                <div class="col-6 col-md-3"><label class="form-label small mb-0" for="act-dias">Periodo</label>
+                                    <select id="act-dias" class="form-select form-select-sm"><option value="1">Hoy</option><option value="7">7 días</option>
+                                        <option value="30" selected>30 días</option><option value="90">90 días</option><option value="365">Un año</option></select></div>
+                                <div class="col-6 col-md-3"><label class="form-label small mb-0" for="act-usuario">Cuenta</label>
+                                    <select id="act-usuario" class="form-select form-select-sm"><option value="">Todas las cuentas</option></select></div>
+                                <div class="col-6 col-md-3"><label class="form-label small mb-0" for="act-tipo">Tipo</label>
+                                    <select id="act-tipo" class="form-select form-select-sm"><option value="">Todo</option><option value="sesion">Ingresos y salidas</option>
+                                        <option value="ejecucion">Ejecuciones</option><option value="cambio">Cambios</option><option value="cuenta">Cuentas</option>
+                                        <option value="descarga">Descargas</option></select></div>
+                                <div class="col-6 col-md-3 d-flex gap-2">
+                                    <button class="btn btn-outline-primary btn-sm flex-fill" id="act-actualizar"><i class="bi bi-arrow-clockwise"></i> Actualizar</button>
+                                    <a class="btn btn-outline-success btn-sm flex-fill" id="act-csv" href="#"><i class="bi bi-download"></i> CSV</a></div>
+                            </div>
+                            <div class="small text-muted mt-2" id="act-desde"></div>
+                        </div>
+                    </div>
+                    <div class="row g-3 my-1" id="act-tarjetas"></div>
+                    <div class="card">
+                        <div class="card-header card-header-titulo"><h6 class="m-0"><i class="bi bi-person-lines-fill me-1"></i>Resumen por cuenta</h6></div>
+                        <div class="card-body p-0"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+                            <thead class="table-light"><tr><th>Cuenta</th><th>Último ingreso</th><th>Ingresos</th><th>Salidas</th><th>Acciones</th><th>Ejecuciones</th><th>Resultados</th></tr></thead>
+                            <tbody id="act-personas"></tbody></table></div></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header card-header-titulo d-flex justify-content-between align-items-center">
+                            <h6 class="m-0"><i class="bi bi-list-columns-reverse me-1"></i>Registro de movimientos</h6><span class="small text-muted" id="act-contador"></span></div>
+                        <div class="card-body p-0"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+                            <thead class="table-light"><tr><th>Cuándo</th><th>Quién</th><th>Acción</th><th>Respuesta</th><th>Duración</th></tr></thead>
+                            <tbody id="act-eventos"></tbody></table></div></div>
+                        <div class="card-footer d-flex justify-content-between align-items-center">
+                            <span class="small text-muted">No se guardan contraseñas, direcciones IP ni el SQL. El resultado PASS, FAIL o ERROR de cada prueba está en Historial.</span>
+                            <button class="btn btn-sm btn-outline-secondary hidden" id="act-mas">Ver más</button></div>
+                    </div>
+                </div>
+
                 <!-- SECCIÓN: HISTORIAL -->
                 <div id="section-historial" class="section-container hidden">
                     <div class="card">

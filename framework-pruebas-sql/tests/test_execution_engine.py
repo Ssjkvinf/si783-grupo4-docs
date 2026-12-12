@@ -41,7 +41,7 @@ def test_migration_empty_db():
         # Check alembic_version
         cursor.execute("SELECT version_num FROM alembic_version")
         version = cursor.fetchone()[0]
-        assert version == "a4b8c2d9e1f0"
+        assert version == "b7d3e9a1c4f2"
         
         cursor.close()
         conn.close()
