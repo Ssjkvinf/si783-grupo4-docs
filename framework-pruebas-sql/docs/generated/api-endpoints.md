@@ -3,7 +3,7 @@
 
 # Endpoints de la API
 
-Leídos del esquema OpenAPI de la aplicación FastAPI (`app.main:app`, versión 2.0.0). Total: **56** operaciones documentadas. No incluye `/ui/` (archivos estáticos), `/login` (página) ni `/` (redirección).
+Leídos del esquema OpenAPI de la aplicación FastAPI (`app.main:app`, versión 2.0.0). Total: **57** operaciones documentadas. No incluye `/ui/` (archivos estáticos), `/login` (página) ni `/` (redirección).
 
 La documentación interactiva está en `/docs` cuando la aplicación está en marcha.
 
@@ -11,6 +11,7 @@ La documentación interactiva está en `/docs` cuando la aplicación está en ma
 | --- | --- | --- | --- | --- |
 | Actividad y registros | GET | `/api/activity/events` | Eventos De Actividad | Registro línea por línea, de lo más reciente a lo más antiguo. |
 | Actividad y registros | GET | `/api/activity/export` | Exportar Actividad | El mismo registro como CSV. |
+| Actividad y registros | GET | `/api/activity/logs` | Log Del Servidor | Últimas líneas del log técnico del servidor, sin direcciones IP. |
 | Actividad y registros | GET | `/api/activity/summary` | Resumen De Actividad | Totales del periodo y una fila por cuenta. |
 | Analizar una tabla | POST | `/api/analysis/save-suite` | Guardar Suite | Crea un caso por cada regla elegida (el SQL se vuelve a generar aquí) y una suite que los agrupa. |
 | Analizar una tabla | POST | `/api/analysis/table` | Analizar Tabla | Lee la estructura y el estado actual de la tabla (solo SELECT) y propone reglas de calidad. No disponible en PRODUCTION. |

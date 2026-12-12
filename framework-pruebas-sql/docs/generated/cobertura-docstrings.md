@@ -7,7 +7,7 @@ Cuenta lo que existe en cada módulo y cuánto tiene docstring. **Documentada** 
 
 | Módulo | Docstring del módulo | Clases (doc/total) | Funciones (doc/total) | Métodos (doc/total) | Propiedades con docstring (doc/total) | Propiedades en diccionario | Propiedades sin describir |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `app.api.activity` | sí | 0/0 | 3/3 | 0/0 | 0/0 | 0 | 0 |
+| `app.api.activity` | sí | 0/0 | 4/4 | 0/0 | 0/0 | 0 | 0 |
 | `app.api.analysis` | sí | 0/3 | 2/2 | 0/0 | 0/12 | 0 | 12 |
 | `app.api.connections` | sí | 0/0 | 6/6 | 0/0 | 0/0 | 0 | 0 |
 | `app.api.demo` | sí | 0/2 | 2/2 | 0/0 | 0/5 | 0 | 5 |
@@ -23,7 +23,7 @@ Cuenta lo que existe en cada módulo y cuánto tiene docstring. **Documentada** 
 | `app.cli` | sí | 1/1 | 1/9 | 0/0 | 0/0 | 0 | 0 |
 | `app.core.cache` | sí | 0/1 | 0/0 | 1/4 | 0/5 | 0 | 5 |
 | `app.core.database` | **no** | 0/0 | 0/2 | 0/0 | 0/0 | 0 | 0 |
-| `app.core.logs` | sí | 0/0 | 2/3 | 0/0 | 0/0 | 0 | 0 |
+| `app.core.logs` | sí | 1/1 | 3/4 | 0/1 | 0/0 | 0 | 0 |
 | `app.engine.executor` | sí | 1/1 | 0/0 | 3/3 | 0/6 | 0 | 6 |
 | `app.engine.validator` | sí | 5/5 | 2/2 | 3/6 | 0/0 | 0 | 0 |
 | `app.main` | **no** | 0/0 | 1/4 | 0/0 | 0/0 | 0 | 0 |
@@ -40,7 +40,7 @@ Cuenta lo que existe en cada módulo y cuánto tiene docstring. **Documentada** 
 | `app.security.auth` | sí | 1/1 | 6/7 | 0/3 | 0/0 | 0 | 0 |
 | `app.security.sql_policy` | sí | 0/0 | 1/1 | 0/0 | 0/0 | 0 | 0 |
 | `app.security.target_policy` | sí | 0/0 | 2/3 | 0/0 | 0/0 | 0 | 0 |
-| `app.services.activity_service` | sí | 0/0 | 4/6 | 0/0 | 0/0 | 0 | 0 |
+| `app.services.activity_service` | sí | 0/0 | 5/7 | 0/0 | 0/0 | 0 | 0 |
 | `app.services.analisis_tabla` | sí | 1/1 | 3/4 | 0/0 | 0/0 | 0 | 0 |
 | `app.services.comparacion` | sí | 0/0 | 2/3 | 0/0 | 0/0 | 0 | 0 |
 | `app.services.demo_scenario` | sí | 0/0 | 1/1 | 0/0 | 0/0 | 0 | 0 |
@@ -51,7 +51,7 @@ Cuenta lo que existe en cada módulo y cuánto tiene docstring. **Documentada** 
 | `app.services.rule_templates` | sí | 1/1 | 2/2 | 0/0 | 0/0 | 0 | 0 |
 | `app.services.usage_service` | sí | 0/0 | 1/2 | 0/0 | 0/0 | 0 | 0 |
 | `app.services.validacion_auto` | sí | 0/0 | 2/2 | 0/0 | 0/0 | 0 | 0 |
-| **Total** | 41/44 | 14/58 | 96/134 | 8/39 | 0/304 | 77 | 227 |
+| **Total** | 41/44 | 15/59 | 99/137 | 8/40 | 0/304 | 77 | 227 |
 
 ## Vacíos (sin docstring)
 
@@ -128,7 +128,7 @@ Cuenta lo que existe en cada módulo y cuánto tiene docstring. **Documentada** 
 | `app.cli` | `main` | 419 |
 | `app.core.database` | `set_sqlite_pragma` | 16 |
 | `app.core.database` | `get_db` | 29 |
-| `app.core.logs` | `configurar_logs` | 15 |
+| `app.core.logs` | `configurar_logs` | 45 |
 | `app.main` | `get_login_page` | 128 |
 | `app.main` | `health_check` | 136 |
 | `app.main` | `read_root` | 163 |
@@ -155,13 +155,14 @@ Cuenta lo que existe en cada módulo y cuánto tiene docstring. **Documentada** 
 | `app.services.reporte_corrida` | `generar_html` | 48 |
 | `app.services.usage_service` | `build_summary` | 82 |
 
-### Métodos sin documentar (31)
+### Métodos sin documentar (32)
 
 | Módulo | Nombre | Línea |
 | --- | --- | --- |
 | `app.core.cache` | `TTLCache.enabled` | 32 |
 | `app.core.cache` | `TTLCache.get` | 35 |
 | `app.core.cache` | `TTLCache.clear` | 59 |
+| `app.core.logs` | `_EnMemoria.emit` | 24 |
 | `app.engine.validator` | `RowCountValidation.evaluate` | 32 |
 | `app.engine.validator` | `ExistenceValidation.evaluate` | 63 |
 | `app.engine.validator` | `ScalarValueValidation.evaluate` | 141 |

@@ -6,6 +6,7 @@ from datetime import datetime, timedelta, timezone
 import pytest
 from fastapi.testclient import TestClient
 
+from app.core import logs
 from app.main import app
 from app.models.history import ExecutionHistory
 from app.models.project import Project
@@ -140,3 +141,22 @@ def test_dias_de_uso_y_visitas_salen_del_historial(setup_isolated_db):
     resumen = admin.get("/api/activity/summary", params={"tz": 300}).json()
     fila = next(p for p in resumen["personas"] if p["usuario"] == "invitado")
     assert (fila["dias_uso"], fila["visitas"], fila["ejecuciones"], fila["ingresos"]) == (2, 3, 5, 0)
+
+
+def test_el_log_del_servidor_lo_ve_solo_el_admin_y_sin_datos_sensibles():
+    clave_por_error = "Clave" + "Tecleada987"
+    _ingresar(clave_por_error, "otra-cosa-123")
+    admin, _ = _ingresar()
+    admin.post("/api/users", json={"username": "ana.qa", "password": CLAVE_TESTER})
+    lineas = "\n".join(admin.get("/api/activity/logs").json()["lineas"])
+    assert "ingreso correcto usuario=admin" in lineas and "ip=(oculta)" in lineas and "ip=testclient" not in lineas
+    assert "usuario=(no existe)" in lineas and clave_por_error not in lineas and CLAVE_ADMIN not in lineas
+    ana, _ = _ingresar("ana.qa", CLAVE_TESTER)
+    assert ana.get("/api/activity/logs").status_code == 403
+
+
+def test_el_log_se_guarda_junto_a_la_base_solo_con_ruta_absoluta(monkeypatch, tmp_path):
+    monkeypatch.setenv("FRAMEWORK_DB_URL", "sqlite:///" + (tmp_path / "interna.db").as_posix())
+    assert logs._archivo() == tmp_path / "servidor.log"
+    monkeypatch.setenv("FRAMEWORK_DB_URL", "sqlite:///./interna.db")
+    assert logs._archivo() is None

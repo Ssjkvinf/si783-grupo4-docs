@@ -231,6 +231,9 @@ classDiagram
         +set(key, value, generation)
         +clear()
     }
+    class _EnMemoria {
+        +emit(record)
+    }
     class TargetDatabaseExecutor {
         +dsn
         +user

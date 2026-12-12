@@ -1,3 +1,4 @@
+import { fechaLocal } from './historial.js';
 import { estado } from '../core/estado.js';
 import { fetchAPI, handleAPIError } from '../core/api.js';
 import { escapeHTML } from '../core/utilidades.js';
@@ -85,7 +86,7 @@ export async function cargarUsuarios() {
                 <div class="solicitud entrar">
                     <div class="avatar-mini">${escapeHTML(iniciales(u.full_name || u.username))}</div>
                     <div class="flex-grow-1"><b>${escapeHTML(u.full_name || u.username)}</b>
-                        <div class="small text-muted">@${escapeHTML(u.username)} · solicitó el ${new Date(u.created_at).toLocaleString()}</div></div>
+                        <div class="small text-muted">@${escapeHTML(u.username)} · solicitó el ${fechaLocal(u.created_at)}</div></div>
                     <button class="btn btn-sm btn-success btn-aprobar" data-id="${u.id}"><i class="bi bi-check-lg"></i> Aprobar</button>
                     <button class="btn btn-sm btn-outline-danger btn-rechazar" data-id="${u.id}"><i class="bi bi-x-lg"></i> Rechazar</button>
                 </div>`).join('');
@@ -104,7 +105,7 @@ export async function cargarUsuarios() {
                     <option value="TESTER" ${u.role === 'TESTER' ? 'selected' : ''}>Tester</option>
                     <option value="ADMIN" ${u.role === 'ADMIN' ? 'selected' : ''}>Administrador</option></select></td>
                 <td>${estadoTxt}</td>
-                <td class="small text-muted">${u.last_login_at ? new Date(u.last_login_at).toLocaleString() : 'nunca'}</td>
+                <td class="small text-muted">${u.last_login_at ? fechaLocal(u.last_login_at) : 'nunca'}</td>
                 <td class="text-end pe-3 text-nowrap">
                     ${esYo ? '' : `<button class="btn btn-sm ${u.active ? 'btn-outline-warning' : 'btn-outline-success'} btn-activar" data-id="${u.id}" data-activo="${u.active}" title="${u.active ? 'Desactivar' : 'Activar'}"><i class="bi ${u.active ? 'bi-pause-circle' : 'bi-play-circle'}"></i></button>`}
                     <button class="btn btn-sm btn-outline-secondary btn-clave" data-id="${u.id}" data-user="${escapeHTML(u.username)}" title="Asignar contraseña nueva"><i class="bi bi-key"></i></button>
