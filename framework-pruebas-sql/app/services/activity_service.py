@@ -7,8 +7,8 @@ import re
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
-from sqlalchemy import func
-from sqlalchemy.orm import Session
+from sqlalchemy import and_, func, or_
+from sqlalchemy.orm import Session, joinedload
 
 from app.core.logs import obtener
 from app.models.activity import ActivityLog
@@ -104,24 +104,75 @@ def _desde(dias: int) -> datetime:
     return (ahora - timedelta(days=dias - 1)).replace(hour=0, minute=0, second=0, microsecond=0)
 
 
+SIN_USUARIO = "sin usuario"
+_ORIGEN = {"INICIO": " · recorrido guiado", "CLI": " · por consola", "GITHUB_ACTIONS": " · GitHub Actions"}
+
+
 def _consulta(db: Session, dias: int, username: Optional[str], categoria: Optional[str]):
-    q = db.query(ActivityLog).filter(ActivityLog.created_at >= _desde(dias))
-    if username:
+    # Las ejecuciones aceptadas ya salen, prueba por prueba, del historial: aquí no se repiten.
+    repetida = and_(ActivityLog.status_code < 400,
+                    or_(ActivityLog.path.like("/api/execute/%"), ActivityLog.path.like("/api/demo/guided%")))
+    q = db.query(ActivityLog).filter(ActivityLog.created_at >= _desde(dias), ~repetida)
+    if username == SIN_USUARIO:
+        q = q.filter(ActivityLog.username.is_(None))
+    elif username:
         q = q.filter(ActivityLog.username == username)
     if categoria:
         q = q.filter(ActivityLog.category == categoria)
     return q.order_by(ActivityLog.id.desc())
 
 
+def _consulta_historial(db: Session, dias: int, username: Optional[str]):
+    q = db.query(ExecutionHistory).filter(ExecutionHistory.executed_at >= _desde(dias))
+    if username == SIN_USUARIO:
+        q = q.filter(ExecutionHistory.executed_by.is_(None))
+    elif username:
+        q = q.filter(ExecutionHistory.executed_by == username)
+    return q.order_by(ExecutionHistory.executed_at.desc(), ExecutionHistory.id.desc())
+
+
 def _fila(a: ActivityLog) -> Dict[str, Any]:
     return {"id": a.id, "fecha": _iso(a.created_at), "usuario": a.username, "categoria": a.category,
-            "accion": a.action, "aceptado": a.status_code < 400, "codigo": a.status_code, "duracion_ms": a.duration_ms}
+            "accion": a.action, "aceptado": a.status_code < 400, "codigo": a.status_code, "resultado": None, "sql": None,
+            "duracion_ms": a.duration_ms}
+
+
+def _fila_historial(h: ExecutionHistory) -> Dict[str, Any]:
+    """Una prueba del historial como línea del registro, con la consulta que se ejecutó."""
+    if h.case_name:
+        accion = f"Ejecutó el caso «{h.case_name}»"
+    elif h.test_case_id:
+        accion = f"Ejecutó el caso n.º {h.test_case_id}"
+    else:
+        accion = "Ejecutó una prueba rápida"
+    if h.suite_name:
+        accion += f" (suite «{h.suite_name}»)"
+    accion += _ORIGEN.get(h.trigger_source, "")
+    return {"id": h.id, "fecha": _iso(h.executed_at), "usuario": h.executed_by, "categoria": "ejecucion",
+            "accion": accion, "aceptado": True, "codigo": None, "resultado": h.status, "sql": h.executed_sql,
+            "duracion_ms": None if h.duration_ms is None else round(h.duration_ms)}
+
+
+def _lineas(db: Session, dias: int, username: Optional[str], categoria: Optional[str],
+            maximo: int) -> Tuple[int, List[Dict[str, Any]]]:
+    """(total, primeras `maximo` líneas) juntando el registro y el historial, de lo más reciente a lo más antiguo."""
+    registro = _consulta(db, dias, username, categoria)
+    total = registro.count()
+    # Se ordena con la fecha completa (no la mostrada, sin fracciones) para no mezclar lo ocurrido en el mismo segundo.
+    fechadas = [(a.created_at, _fila(a)) for a in registro.limit(maximo).all()]
+    if categoria in (None, "ejecucion"):
+        historial = _consulta_historial(db, dias, username)
+        total += historial.count()
+        con_nombres = historial.options(joinedload(ExecutionHistory.test_case), joinedload(ExecutionHistory.test_suite))
+        fechadas += [(h.executed_at, _fila_historial(h)) for h in con_nombres.limit(maximo).all()]
+        fechadas.sort(key=lambda p: p[0].replace(tzinfo=None) if p[0] else datetime.min, reverse=True)
+    return total, [fila for _, fila in fechadas[:maximo]]
 
 
 def eventos(db: Session, dias: int, username: Optional[str] = None, categoria: Optional[str] = None,
             skip: int = 0, limit: int = 50) -> Dict[str, Any]:
-    q = _consulta(db, dias, username, categoria)
-    return {"total": q.count(), "eventos": [_fila(a) for a in q.offset(skip).limit(limit).all()]}
+    total, filas = _lineas(db, dias, username, categoria, skip + limit)
+    return {"total": total, "eventos": filas[skip:]}
 
 
 def por_persona(db: Session, dias: int) -> List[Dict[str, Any]]:
@@ -175,6 +226,7 @@ def resumen(db: Session, dias: int) -> Dict[str, Any]:
         "ingresos_rechazados": ingresos.filter(ActivityLog.status_code >= 400).count(),
         "salidas": q.filter(ActivityLog.path == "/api/logout", ActivityLog.status_code < 400).count(),
         "acciones": q.filter(ActivityLog.category != "sesion", ActivityLog.status_code < 400).count(),
+        "ejecuciones": _consulta_historial(db, dias, None).count(),
         "categorias": CATEGORIAS,
         "personas": por_persona(db, dias),
     }
@@ -188,10 +240,9 @@ def csv_eventos(db: Session, dias: int, username: Optional[str] = None, categori
             texto = "'" + texto  # evita que Excel lo interprete como fórmula
         return '"' + texto.replace('"', '""') + '"'
 
-    lineas = [";".join(celda(c) for c in ("Fecha (UTC)", "Cuenta", "Tipo", "Acción", "Resultado", "Código", "Duración (ms)"))]
-    for a in _consulta(db, dias, username, categoria).limit(10_000):
-        f = _fila(a)
+    lineas = [";".join(celda(c) for c in ("Fecha (UTC)", "Cuenta", "Tipo", "Acción", "Resultado", "Código", "Duración (ms)", "Consulta SQL"))]
+    for f in _lineas(db, dias, username, categoria, 10_000)[1]:
         lineas.append(";".join(celda(v) for v in (
             f["fecha"], f["usuario"] or "sin usuario", CATEGORIAS.get(f["categoria"], f["categoria"]), f["accion"],
-            "Aceptado" if f["aceptado"] else "Rechazado", f["codigo"], f["duracion_ms"])))
+            f["resultado"] or ("Aceptado" if f["aceptado"] else "Rechazado"), f["codigo"], f["duracion_ms"], f["sql"])))
     return "\r\n".join(lineas) + "\r\n"

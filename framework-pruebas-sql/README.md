@@ -208,7 +208,7 @@ pytest -v -m oracle_integration
 <!-- GENERADO:inicio resumen -->
 <!-- Bloque generado por scripts/docs/gen_docs.py; no editar a mano. -->
 
-**Versión de la API:** 2.0.0 · **Operaciones HTTP documentadas (OpenAPI):** 56 · **Tablas de la base interna (SQLite):** 9 · **Archivos de prueba:** 42 · **Funciones `test_` (recuento estático; no prueba que pasen):** 415
+**Versión de la API:** 2.0.0 · **Operaciones HTTP documentadas (OpenAPI):** 56 · **Tablas de la base interna (SQLite):** 9 · **Archivos de prueba:** 42 · **Funciones `test_` (recuento estático; no prueba que pasen):** 416
 
 | Grupo de endpoints | Rutas |
 | --- | --- |
