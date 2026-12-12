@@ -54,7 +54,7 @@ const EXPLICACIONES = {
     conexiones: 'Una conexión le dice a la aplicación a qué base de datos Oracle conectarse (dirección, servicio y usuario). La contraseña no se guarda: se pide cada vez. Usa «Probar» para confirmar que conecta.',
     casos: 'Un caso es una comprobación guardada para repetirla cuando quieras: una consulta más lo que esperas que salga. También puedes cargar muchos de golpe desde un Excel (con «Plantilla» ves el formato).',
     suites: 'Una suite es un grupo de casos que se ejecutan juntos con un clic. Al terminar ves cuántos pasaron, cuántos fallaron y qué cambió respecto a la vez anterior.',
-    actividad: 'Aquí el administrador ve quién ingresó, quién salió y qué hizo cada cuenta, con la fecha y si la aplicación lo aceptó. No se guardan contraseñas ni el SQL.',
+    actividad: 'Aquí el administrador ve quién ingresó, quién salió y qué hizo cada cuenta, con la fecha y si la aplicación lo aceptó. En cada prueba puede ver la consulta que se ejecutó. No se guardan contraseñas.',
     usuarios: 'Desde aquí el administrador crea cuentas y elige qué puede hacer cada persona: Administrador (todo) o Tester (ejecutar comprobaciones y consultar resultados).',
 };
 

@@ -1,10 +1,14 @@
 """
 Registro de actividad (APP_ACCESS_ENABLED=true): ingresos, salidas y acciones por cuenta, visibles solo para el ADMIN.
 """
+from datetime import datetime, timedelta, timezone
+
 import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
+from app.models.history import ExecutionHistory
+from app.models.project import Project
 from app.services import activity_service
 
 ADMIN = "admin"
@@ -94,3 +98,28 @@ def test_cada_ruta_que_modifica_algo_tiene_su_frase():
             if activity_service.describir(metodo.upper(), concreta) is None:
                 sin_frase.append(f"{metodo.upper()} {ruta}")
     assert sin_frase == []
+
+
+def test_las_ejecuciones_del_historial_aparecen_con_su_cuenta_y_fecha(setup_isolated_db):
+    admin, _ = _ingresar()
+    antes = (datetime.now(timezone.utc) - timedelta(days=5)).replace(microsecond=0)
+    db = setup_isolated_db
+    proyecto = Project(name="Demo")
+    db.add(proyecto)
+    db.commit()
+    for fraccion, quien, estado in ((0, "invitado", "PASS"), (1, "invitado", "FAIL"), (2, None, "ERROR")):
+        db.add(ExecutionHistory(project_id=proyecto.id, status=estado, executed_at=antes + timedelta(microseconds=fraccion), duration_ms=12.6,
+                                executed_sql="SELECT 1 FROM dual", executed_by=quien))
+    db.commit()
+
+    de_invitado = _eventos(admin, username="invitado")
+    assert [(e["resultado"], e["accion"], e["duracion_ms"]) for e in de_invitado] == [
+        ("FAIL", "Ejecutó una prueba rápida", 13), ("PASS", "Ejecutó una prueba rápida", 13)]
+    assert [e["resultado"] for e in _eventos(admin, username="sin usuario", category="ejecucion")] == ["ERROR"]
+    todo = admin.get("/api/activity/events", params={"limit": 2, "skip": 1}).json()
+    assert todo["total"] == 4 and [e["resultado"] for e in todo["eventos"]] == ["ERROR", "FAIL"]
+    assert admin.get("/api/activity/summary").json()["ejecuciones"] == 3
+    csv = admin.get("/api/activity/export").text
+    assert '"invitado"' in csv and '"FAIL"' in csv and '"SELECT 1 FROM dual"' in csv
+    assert de_invitado[0]["sql"] == "SELECT 1 FROM dual"
+    assert _eventos(admin, category="sesion", username="invitado") == []

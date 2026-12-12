@@ -4,6 +4,7 @@ import { escapeHTML } from '../core/utilidades.js';
 // Sección «Actividad y registros» (solo ADMIN): quién ingresó, quién salió y qué hizo cada cuenta.
 
 const PAGINA = 50;
+const RESULTADO = { PASS: 'ok', FAIL: 'warn', ERROR: 'gris' };
 let desplazamiento = 0;
 let preparado = false;
 
@@ -18,7 +19,7 @@ function filtros() {
 }
 
 function tarjeta(titulo, numero, clase) {
-    return `<div class="col-6 col-lg-3"><div class="card h-100 border-start border-4 border-${clase}"><div class="card-body py-3">
+    return `<div class="col-6 col-md-4 col-lg"><div class="card h-100 border-start border-4 border-${clase}"><div class="card-body py-3">
         <div class="small text-muted">${titulo}</div><div class="fs-3 fw-bold">${numero}</div></div></div></div>`;
 }
 
@@ -26,9 +27,9 @@ async function cargarResumen() {
     const r = await fetchAPI(`/activity/summary?days=${valor('act-dias')}`);
     document.getElementById('act-tarjetas').innerHTML =
         tarjeta('Ingresos', r.ingresos, 'primary') + tarjeta('Salidas', r.salidas, 'secondary') +
-        tarjeta('Acciones realizadas', r.acciones, 'success') + tarjeta('Ingresos rechazados', r.ingresos_rechazados, 'warning');
+        tarjeta('Acciones realizadas', r.acciones, 'success') + tarjeta('Pruebas ejecutadas', r.ejecuciones, 'info') + tarjeta('Ingresos rechazados', r.ingresos_rechazados, 'warning');
     document.getElementById('act-desde').textContent = r.registro_desde
-        ? `Ingresos, salidas y acciones se registran desde ${fecha(r.registro_desde)}. Las ejecuciones vienen del historial.`
+        ? `Las pruebas ejecutadas salen del historial, con su fecha original. Ingresos, salidas y demás acciones se registran desde ${fecha(r.registro_desde)}.`
         : 'Todavía no hay movimientos registrados.';
 
     document.getElementById('act-personas').innerHTML = r.personas.map(p => `
@@ -45,6 +46,16 @@ async function cargarResumen() {
     lista.value = elegido;
 }
 
+function respuesta(e) {
+    if (e.resultado) return `<span class="badge badge-suave-${RESULTADO[e.resultado] || 'gris'}">${escapeHTML(e.resultado)}</span>`;
+    return e.aceptado ? '<span class="badge badge-suave-ok">Aceptado</span>' : `<span class="badge badge-suave-warn">Rechazado (${e.codigo})</span>`;
+}
+
+function consulta(e) {
+    if (!e.sql) return '';
+    return `<details class="small mt-1"><summary class="text-primary">Ver consulta</summary><pre class="bg-light border rounded p-2 mt-1 mb-0" style="white-space:pre-wrap">${escapeHTML(e.sql)}</pre></details>`;
+}
+
 async function cargarEventos(anadir) {
     desplazamiento = anadir ? desplazamiento + PAGINA : 0;
     const p = filtros();
@@ -53,8 +64,8 @@ async function cargarEventos(anadir) {
     const r = await fetchAPI(`/activity/events?${p}`);
     const filas = r.eventos.map(e => `
         <tr><td class="small text-nowrap">${fecha(e.fecha)}</td><td>${e.usuario ? '@' + escapeHTML(e.usuario) : '<span class="text-muted">sin usuario</span>'}</td>
-            <td>${escapeHTML(e.accion)}</td>
-            <td>${e.aceptado ? '<span class="badge badge-suave-ok">Aceptado</span>' : `<span class="badge badge-suave-warn">Rechazado (${e.codigo})</span>`}</td>
+            <td>${escapeHTML(e.accion)}${consulta(e)}</td>
+            <td>${respuesta(e)}</td>
             <td class="small text-muted">${e.duracion_ms === null ? '—' : e.duracion_ms + ' ms'}</td></tr>`).join('');
     const cuerpo = document.getElementById('act-eventos');
     if (anadir) cuerpo.insertAdjacentHTML('beforeend', filas);
